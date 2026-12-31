@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人沉浸式学习工作台 · IELTS / 外企实战 / HRM</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='white'>F</text></svg>" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Frosted glass panels driven purely by semantic host tokens */
+    .glass-panel {
+      background: color-mix(in srgb, var(--card) 84%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border, var(--border));
+    }
+    .glass-sidebar {
+      background: color-mix(in srgb, var(--sidebar, var(--card)) 88%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border);
+    }
+    .glass-subtle {
+      background: color-mix(in srgb, var(--content, var(--card)) 74%, transparent);
+      border: 1px solid var(--border);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+      border-radius: 999px;
+    }
+
+    /* 3D Flashcard Flip */
+    .card-perspective { perspective: 1200px; }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-face-back { transform: rotateY(180deg); }
+
+    /* Markdown preview typography */
+    .md-preview h1 { font-size: 1.35rem; font-weight: 700; margin: 0.75rem 0 0.5rem; }
+    .md-preview h2 { font-size: 1.125rem; font-weight: 600; margin: 0.75rem 0 0.4rem; }
+    .md-preview h3 { font-size: 1rem; font-weight: 600; margin: 0.6rem 0 0.3rem; }
+    .md-preview p { margin: 0.4rem 0; }
+    .md-preview ul, .md-preview ol { padding-left: 1.25rem; margin: 0.4rem 0; }
+    .md-preview ul { list-style-type: disc; }
+    .md-preview ol { list-style-type: decimal; }
+    .md-preview blockquote {
+      border-left: 3px solid var(--primary);
+      padding-left: 0.75rem;
+      color: var(--muted-foreground);
+      margin: 0.5rem 0;
+    }
+    .md-preview code {
+      background: color-mix(in srgb, var(--secondary) 80%, transparent);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85em;
+    }
+    .md-preview pre {
+      background: color-mix(in srgb, var(--secondary) 75%, transparent);
+      padding: 0.75rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[var(--primary)] selection:text-[var(--primary-foreground)]">
+
+  <!-- Animated Window Scenery Canvas -->
+  <canvas id="sceneryCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <!-- Subtle readability veil -->
+  <div id="sceneryVeil" class="fixed inset-0 pointer-events-none z-0 transition-opacity duration-500"
+       style="background: color-mix(in srgb, var(--background) 52%, transparent);"></div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl glass-panel shadow-lg text-xs font-medium items-center gap-2">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+    <span id="toastMsg">已保存</span>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="relative z-10 min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="glass-sidebar w-full lg:w-72 shrink-0 flex flex-col justify-between transition-all duration-300 lg:sticky lg:top-0 lg:max-h-screen lg:overflow-y-auto">
+      <div>
+        <!-- Brand & Status -->
+        <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] shrink-0"></span>
+              <h1 class="text-sm font-bold tracking-tight whitespace-nowrap">FocusDesk 学习工作台</h1>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">IELTS · 外企实战 · HRM</p>
+          </div>
+          <button id="zenToggleBtn" title="切换纯享专注模式"
+                  class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer shrink-0">
+            纯享
+          </button>
+        </div>
+
+        <!-- Primary Module Navigation (Ordered strictly by user priority) -->
+        <nav aria-label="主功能导航" class="p-2.5 flex lg:flex-col gap-1 overflow-x-auto whitespace-nowrap">
+          <button data-nav="ielts" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer shrink-0">
+            <span class="flex items-center gap-2">
+              <span>🎯</span>
+              <span>英语雅思 IELTS</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">P1</span>
+          </button>
+
+          <button data-nav="mnc" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer shrink-0">
+            <span class="flex items-center gap-2">
+              <span>🌐</span>
+              <span>外企知识 MNC</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">P2</span>
+          </button>
+
+          <button data-nav="hrm" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer shrink-0">
+            <span class="flex items-center gap-2">
+              <span>👥</span>
+              <span>人力资源管理 HRM</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">P3</span>
+          </button>
+
+          <button data-nav="flashcards" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer shrink-0">
+            <span class="flex items-center gap-2">
+              <span>🗂️</span>
+              <span>双语闪卡记忆</span>
+            </span>
+            <span id="dueBadge" class="px-1.5 py-0.5 rounded-md text-xs bg-[var(--warning)] text-[var(--primary-foreground)]">0</span>
+          </button>
+
+          <button data-nav="notes" class="nav-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer shrink-0">
+            <span class="flex items-center gap-2">
+              <span>📝</span>
+              <span>本地笔记 & 导图</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">P5</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Focus Studio Compact Panel in Sidebar -->
+      <div class="p-3 border-t border-[var(--border)] space-y-3 hidden lg:block">
+        <!-- Quick Pomodoro Widget -->
+        <div class="glass-subtle rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold">专注计时器</span>
+            <span id="pomoModeLabel" class="text-xs text-[var(--muted-foreground)]">25 分钟</span>
+          </div>
+          <div id="pomoDisplay" class="text-2xl font-mono font-bold tracking-wider tabular-nums">25:00</div>
+          <div class="flex items-center gap-1.5">
+            <button id="pomoStartBtn" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+              开始专注
+            </button>
+            <button id="pomoResetBtn" class="py-1.5 px-2.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              重置
+            </button>
+          </div>
+          <div class="flex gap-1 pt-0.5">
+            <button data-pomo="25" class="pomo-preset flex-1 py-1 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">25m</button>
+            <button data-pomo="50" class="pomo-preset flex-1 py-1 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">50m</button>
+            <button data-pomo="5" class="pomo-preset flex-1 py-1 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">5m休</button>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] px-1">
+          <span>累计专注：<strong id="statFocusMins" class="text-[var(--foreground)]">0</strong> 分钟</span>
+          <span>今日闪卡：<strong id="statCardsReviewed" class="text-[var(--foreground)]">0</strong> 张</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Atmosphere & Utility Bar -->
+      <header class="glass-panel border-t-0 border-l-0 border-r-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="zenExitBtn" class="hidden px-2.5 py-1 rounded-lg text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+            退出纯享模式
+          </button>
+
+          <!-- Scenery Picker -->
+          <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            <span>窗景</span>
+            <select id="scenerySelect" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer">
+              <option value="rainy">🌧️ 雨夜山林</option>
+              <option value="misty">🌲 晨雾森林</option>
+              <option value="midnight">🏮 深夜暖灯</option>
+              <option value="clean">📄 纯净无干扰</option>
+            </select>
+          </label>
+
+          <!-- Ambient Sound Picker -->
+          <div class="flex items-center gap-1.5">
+            <select id="soundSelect" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] cursor-pointer">
+              <option value="none">🔇 静音</option>
+              <option value="rain">🎧 窗外细雨</option>
+              <option value="brown">🌊 深度白噪</option>
+              <option value="wind">🍃 林间微风</option>
+            </select>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.35" title="环境音量"
+                   class="w-16 accent-[var(--primary)] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Mobile quick timer + Plugin & Local Data controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="mobilePomoBtn" class="lg:hidden px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] font-mono tabular-nums cursor-pointer">
+            ⏱ <span id="mobilePomoText">25:00</span>
+          </button>
+          <button id="scratchpadToggleBtn" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
+            ⚡ 随手记
+          </button>
+          <button id="pluginsModalBtn" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
+            🧩 插件与本地备份
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Workspace Views -->
+      <div id="workspaceContainer" class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-5">
+
+        <!-- Optional Plugin Strip (Daily Quote + IELTS Countdown) -->
+        <div id="pluginStrip" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div id="pluginCountdownCard" class="glass-panel rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">目标里程碑 · 雅思首考冲刺</div>
+              <div class="text-sm font-semibold mt-0.5 truncate">
+                距离目标日期还有 <span id="daysLeftText" class="text-[var(--primary)] font-mono">--</span> 天
+              </div>
+            </div>
+            <input id="examDateInput" type="date" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+
+          <div id="pluginQuoteCard" class="glass-panel rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">每日双语金句（可点击朗读）</div>
+              <div id="dailyQuoteEn" class="text-xs font-medium mt-0.5"></div>
+              <div id="dailyQuoteZh" class="text-xs text-[var(--muted-foreground)] mt-0.5"></div>
+            </div>
+            <button id="nextQuoteBtn" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] shrink-0 cursor-pointer">
+              换一句
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 1: IELTS ==================== -->
+        <section id="view-ielts" class="view-section space-y-5">
+          <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg font-bold">英语雅思 IELTS 备考中心</h2>
+                <span class="px-2 py-0.5 rounded-full text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">第一优先级</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                听说读写分项打卡 · 高分同义替换矩阵 · 口语 Part 1-3 思路库 · 大小作文实时练笔
+              </p>
+            </div>
+            <!-- Band Score Calculator -->
+            <div class="glass-subtle rounded-xl px-3.5 py-2.5 flex items-center gap-3 flex-wrap">
+              <div class="text-xs text-[var(--muted-foreground)]">目标/模考总分</div>
+              <div class="flex items-center gap-1.5 text-xs">
+                <label>L<input id="bandL" type="number" min="4" max="9" step="0.5" value="7.0" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>R<input id="bandR" type="number" min="4" max="9" step="0.5" value="7.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>W<input id="bandW" type="number" min="4" max="9" step="0.5" value="6.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>S<input id="bandS" type="number" min="4" max="9" step="0.5" value="6.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+              </div>
+              <div class="text-sm font-bold text-[var(--primary)] font-mono">Overall <span id="bandOverall">7.0</span></div>
+            </div>
+          </div>
+
+          <!-- IELTS Sub-tabs -->
+          <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
+            <button data-ielts-tab="tasks" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">📋 听说读写任务</button>
+            <button data-ielts-tab="paraphrase" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🔄 高分同义替换</button>
+            <button data-ielts-tab="speaking" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🎙️ 口语话题卡</button>
+            <button data-ielts-tab="writing" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">✍️ 写作工作区</button>
+          </div>
+
+          <!-- IELTS Tab 1: Tasks -->
+          <div id="ielts-tab-tasks" class="ielts-panel grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- IELTS Tab 2: Paraphrasing -->
+          <div id="ielts-tab-paraphrase" class="ielts-panel hidden space-y-3">
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex gap-1.5 flex-wrap" id="paraTopicFilters"></div>
+              <input id="paraSearchInput" type="search" placeholder="搜索基础词或高分替换词..."
+                     class="px-3 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)] w-full sm:w-60" />
+            </div>
+            <div id="paraGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- IELTS Tab 3: Speaking -->
+          <div id="ielts-tab-speaking" class="ielts-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-panel rounded-2xl p-3 space-y-2 lg:col-span-1" id="speakingList"></div>
+            <div class="glass-panel rounded-2xl p-4 md:p-5 lg:col-span-2 space-y-4" id="speakingDetail"></div>
+          </div>
+
+          <!-- IELTS Tab 4: Writing -->
+          <div id="ielts-tab-writing" class="ielts-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-1">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold">高分结构骨架</h3>
+                <select id="writingTaskType" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]">
+                  <option value="task2_opinion">Task 2 · 观点同意与否</option>
+                  <option value="task2_discuss">Task 2 · 双边讨论</option>
+                  <option value="task2_problem">Task 2 · 原因与解决方案</option>
+                  <option value="task1_trend">Task 1 · 动态趋势图</option>
+                </select>
+              </div>
+              <div id="writingScaffoldBox" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input id="writingPromptTitle" type="text" placeholder="输入练习题目（例如：Some people think remote work...）"
+                       class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
+                <div class="flex items-center gap-2 text-xs">
+                  <span id="wordCountBadge" class="px-2.5 py-1 rounded-lg glass-subtle font-mono">0 words</span>
+                  <button id="saveWritingToNoteBtn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                    存为雅思笔记
+                  </button>
+                </div>
+              </div>
+              <textarea id="writingTextarea" rows="12"
+                        placeholder="在这里开始英文写作练习（系统会自动统计词数并实时保存草稿到本地）..."
+                        class="w-full p-3.5 rounded-xl text-sm bg-[var(--card)] border border-[var(--border)] focus:outline-none leading-relaxed"></textarea>
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Task 1 建议 ≥ 150 词 · Task 2 建议 ≥ 250 词</span>
+                <span id="writingTargetStatus">继续输入以达到目标字数</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: MNC (外企知识) ==================== -->
+        <section id="view-mnc" class="view-section hidden space-y-5">
+          <div class="glass-panel rounded-2xl p-4 md:p-5">
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold">外企知识与跨文化职场实战</h2>
+              <span class="px-2 py-0.5 rounded-full text-xs border border-[var(--border)]">第二优先级</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              外企组织体系与黑话辞典 · 商务邮件与英文会议模板 · STAR 行为面试工作台
+            </p>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
+            <button data-mnc-tab="glossary" class="mnc-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">💼 职场黑话与体系</button>
+            <button data-mnc-tab="templates" class="mnc-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">✉️ 邮件与会议话术</button>
+            <button data-mnc-tab="star" class="mnc-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">⭐ STAR 英文面试练兵</button>
+          </div>
+
+          <div id="mnc-tab-glossary" class="mnc-panel space-y-3">
+            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex gap-1.5 flex-wrap" id="mncCategoryFilters"></div>
+              <input id="mncSearchInput" type="search" placeholder="搜索缩写或表达（如 Alignment / Dotted line）"
+                     class="px-3 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)] w-full sm:w-64" />
+            </div>
+            <div id="mncGlossaryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div id="mnc-tab-templates" class="mnc-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-panel rounded-2xl p-3 space-y-2 lg:col-span-1" id="mncTemplateList"></div>
+            <div class="glass-panel rounded-2xl p-4 md:p-5 lg:col-span-2 space-y-3" id="mncTemplateDetail"></div>
+          </div>
+
+          <div id="mnc-tab-star" class="mnc-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-panel rounded-2xl p-4 space-y-2.5 lg:col-span-1" id="starPromptList"></div>
+            <div class="glass-panel rounded-2xl p-4 md:p-5 lg:col-span-2 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="starCurrentQuestion" class="text-sm font-bold">选择一个外企高频行为面试题</h3>
+                <button id="saveStarToNoteBtn" class="px-3 py-1.5 rounded-lg text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">
+                  导出到笔记
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-semibold text-[var(--muted-foreground)]">S · Situation（背景，15%）</label>
+                  <textarea id="starS" rows="3" placeholder="简述项目背景、团队规模与面临的挑战..." class="mt-1 w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]"></textarea>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[var(--muted-foreground)]">T · Task（目标与职责，15%）</label>
+                  <textarea id="starT" rows="3" placeholder="你个人承担的核心 KPI / 目标是什么？" class="mt-1 w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]"></textarea>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[var(--muted-foreground)]">A · Action（关键行动，50%）</label>
+                  <textarea id="starA" rows="4" placeholder="用 'I' 而非 'We' 描述：你如何 Align stakeholders / 推动落地？" class="mt-1 w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]"></textarea>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[var(--muted-foreground)]">R · Result（量化结果与复盘，20%）</label>
+                  <textarea id="starR" rows="4" placeholder="量化提升数据（如效率 +30% / 留存率提升）+ Takeaway" class="mt-1 w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: HRM (人力资源管理) ==================== -->
+        <section id="view-hrm" class="view-section hidden space-y-5">
+          <div class="glass-panel rounded-2xl p-4 md:p-5">
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold">人力资源管理 HRM 学科知识库</h2>
+              <span class="px-2 py-0.5 rounded-full text-xs border border-[var(--border)]">第三优先级</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              六大模块与三支柱模型交互图谱 · 经典管理理论模型 · 实务案例与指标速查
+            </p>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
+            <button data-hrm-tab="pillars" class="hrm-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🏛️ 三支柱与六大模块</button>
+            <button data-hrm-tab="theories" class="hrm-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">📐 经典理论模型</button>
+            <button data-hrm-tab="cases" class="hrm-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🧩 HR 实务案例与指标</button>
+          </div>
+
+          <div id="hrm-tab-pillars" class="hrm-panel grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-1">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">现代 HR 三支柱</div>
+              <div id="hrmTriadBtns" class="grid grid-cols-3 lg:grid-cols-1 gap-2"></div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] pt-2">传统六大模块</div>
+              <div id="hrmSixBtns" class="grid grid-cols-2 lg:grid-cols-1 gap-2"></div>
+            </div>
+            <div id="hrmPillarDetail" class="glass-panel rounded-2xl p-5 lg:col-span-2 space-y-4"></div>
+          </div>
+
+          <div id="hrm-tab-theories" class="hrm-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div id="hrm-tab-cases" class="hrm-panel hidden space-y-4"></div>
+        </section>
+
+        <!-- ==================== VIEW 4: FLASHCARDS (双语闪卡) ==================== -->
+        <section id="view-flashcards" class="view-section hidden space-y-5">
+          <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg font-bold">双语间隔重复闪卡 (SRS)</h2>
+                <span class="px-2 py-0.5 rounded-full text-xs border border-[var(--border)]">第四优先级</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                打通雅思词汇、外企黑话与 HRM 英文术语，按遗忘曲线自动排期复习（点击卡片或按 Space 翻面）
+              </p>
+            </div>
+            <button id="toggleAddCardBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              + 新建双语卡片
+            </button>
+          </div>
+
+          <!-- Add Card Form (Collapsible) -->
+          <div id="addCardForm" class="hidden glass-panel rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="newCardDeck" class="px-3 py-2 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]">
+                <option value="IELTS">雅思 IELTS</option>
+                <option value="MNC">外企职场 MNC</option>
+                <option value="HRM">人力资源 HRM</option>
+              </select>
+              <input id="newCardFront" type="text" placeholder="正面：英文词条 / 短语" class="px-3 py-2 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
+              <input id="newCardPhonetic" type="text" placeholder="音标 / 标签（选填）" class="px-3 py-2 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="newCardBack" type="text" placeholder="背面：中文释义" class="px-3 py-2 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
+              <input id="newCardExample" type="text" placeholder="地道英文例句" class="px-3 py-2 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="cancelNewCardBtn" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer">取消</button>
+              <button id="saveNewCardBtn" class="px-3 py-1.5 rounded-lg text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">保存卡片</button>
+            </div>
+          </div>
+
+          <!-- Deck Filter & Progress -->
+          <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-1.5 flex-wrap" id="deckFilters"></div>
+            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span id="deckStatsText">待复习 0 / 总计 0</span>
+              <button id="resetDueBtn" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                全部重刷一轮
+              </button>
+            </div>
+          </div>
+
+          <!-- Flashcard Stage -->
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div class="card-perspective">
+              <div id="flashcardInner" class="card-inner cursor-pointer" title="点击或按空格键翻面">
+                <!-- Front -->
+                <div class="card-face glass-panel rounded-3xl p-6 md:p-8 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span id="fcDeckTag" class="px-2.5 py-0.5 rounded-full text-xs border border-[var(--border)]">IELTS</span>
+                    <button id="fcSpeakBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                      🔊 朗读
+                    </button>
+                  </div>
+                  <div class="text-center py-6 space-y-2">
+                    <div id="fcFrontText" class="text-2xl md:text-3xl font-bold tracking-tight"></div>
+                    <div id="fcPhonetic" class="text-xs text-[var(--muted-foreground)] font-mono"></div>
+                  </div>
+                  <div class="text-center text-xs text-[var(--muted-foreground)]">点击卡片或按空格键查看释义与例句</div>
+                </div>
+
+                <!-- Back -->
+                <div class="card-face card-face-back glass-panel rounded-3xl p-6 md:p-8 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span id="fcBackDeckTag" class="px-2.5 py-0.5 rounded-full text-xs border border-[var(--border)]">IELTS</span>
+                    <span id="fcIntervalInfo" class="text-xs text-[var(--muted-foreground)]"></span>
+                  </div>
+                  <div class="space-y-3 py-4">
+                    <div id="fcBackMeaning" class="text-xl font-bold text-center"></div>
+                    <div id="fcBackExample" class="p-3 rounded-xl glass-subtle text-xs leading-relaxed"></div>
+                  </div>
+                  <div class="text-center text-xs text-[var(--muted-foreground)]">在下方选择记忆掌握程度</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SRS Rating Buttons -->
+            <div id="srsButtons" class="grid grid-cols-4 gap-2">
+              <button data-rate="0" class="srs-btn py-2.5 px-2 rounded-xl glass-panel hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                <div>忘记</div><div class="text-[var(--muted-foreground)]">1 分钟</div>
+              </button>
+              <button data-rate="1" class="srs-btn py-2.5 px-2 rounded-xl glass-panel hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                <div>模糊</div><div class="text-[var(--muted-foreground)]">1 天后</div>
+              </button>
+              <button data-rate="2" class="srs-btn py-2.5 px-2 rounded-xl glass-panel hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                <div>记得</div><div class="text-[var(--muted-foreground)]">3 天后</div>
+              </button>
+              <button data-rate="3" class="srs-btn py-2.5 px-2 rounded-xl glass-panel hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                <div>秒懂</div><div class="text-[var(--muted-foreground)]">7 天后</div>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: NOTES & MIND MAP ==================== -->
+        <section id="view-notes" class="view-section hidden space-y-5">
+          <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg font-bold">本地笔记库 & 知识思维导图</h2>
+                <span class="px-2 py-0.5 rounded-full text-xs border border-[var(--border)]">第五优先级</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                Markdown 分目录笔记 · 实时双栏预览 · 交互式思维导图 · 支持绑定本地电脑文件夹同步
+              </p>
+            </div>
+            <div class="flex gap-2">
+              <button data-notes-mode="markdown" class="notes-mode-btn px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">📝 Markdown 笔记</button>
+              <button data-notes-mode="mindmap" class="notes-mode-btn px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer">🧠 思维导图</button>
+            </div>
+          </div>
+
+          <!-- Markdown Workspace -->
+          <div id="notesModeMarkdown" class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <!-- Folder & Note List -->
+            <div class="glass-panel rounded-2xl p-3 space-y-3 lg:col-span-1">
+              <div class="flex items-center justify-between gap-1">
+                <select id="noteFolderFilter" class="flex-1 px-2 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]">
+                  <option value="ALL">全部文件夹</option>
+                  <option value="01-雅思 IELTS">01-雅思 IELTS</option>
+                  <option value="02-外企 MNC">02-外企 MNC</option>
+                  <option value="03-HRM 学科">03-HRM 学科</option>
+                  <option value="04-每日复盘">04-每日复盘</option>
+                </select>
+                <button id="newNoteBtn" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">
+                  + 新建
+                </button>
+              </div>
+              <div id="notesList" class="space-y-1.5 max-h-[420px] overflow-y-auto"></div>
+              <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+                <button id="syncLocalDirBtn" class="w-full py-1.5 px-2.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                  📁 绑定本地文件夹同步
+                </button>
+                <button id="exportCurrentMdBtn" class="w-full py-1.5 px-2.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                  ⬇️ 导出当前笔记 (.md)
+                </button>
+              </div>
+            </div>
+
+            <!-- Editor + Preview -->
+            <div class="glass-panel rounded-2xl p-4 lg:col-span-3 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input id="noteTitleInput" type="text" placeholder="笔记标题"
+                       class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl text-sm font-semibold bg-[var(--card)] border border-[var(--border)]" />
+                <select id="noteFolderSelect" class="px-2.5 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]">
+                  <option value="01-雅思 IELTS">01-雅思 IELTS</option>
+                  <option value="02-外企 MNC">02-外企 MNC</option>
+                  <option value="03-HRM 学科">03-HRM 学科</option>
+                  <option value="04-每日复盘">04-每日复盘</option>
+                </select>
+                <button id="deleteNoteBtn" class="px-2.5 py-1.5 rounded-xl text-xs border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">
+                  删除
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <textarea id="noteContentInput" rows="16" placeholder="支持 Markdown 语法：# 标题、- 列表、> 引用、**加粗**、`代码`..."
+                          class="w-full p-3 rounded-xl text-xs font-mono bg-[var(--card)] border border-[var(--border)] leading-relaxed focus:outline-none"></textarea>
+                <div id="notePreviewBox" class="p-3.5 rounded-xl glass-subtle md-preview text-xs overflow-y-auto max-h-[380px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mind Map Workspace -->
+          <div id="notesModeMindmap" class="hidden space-y-3">
+            <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="mindmapTemplateSelect" class="px-2.5 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]">
+                  <option value="hrm">导图模板：HRM 三支柱与六大模块</option>
+                  <option value="ielts">导图模板：雅思备考四科全景</option>
+                  <option value="mnc">导图模板：外企跨文化沟通架构</option>
+                </select>
+                <input id="mmNodeTextInput" type="text" placeholder="输入节点名称（选中节点后可改名或新增子节点）"
+                       class="px-2.5 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)] w-48 sm:w-56" />
+                <button id="mmAddChildBtn" class="px-2.5 py-1.5 rounded-xl text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+                  + 添加子节点
+                </button>
+                <button id="mmRenameBtn" class="px-2.5 py-1.5 rounded-xl text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                  ✏️ 应用改名
+                </button>
+                <button id="mmDeleteBtn" class="px-2.5 py-1.5 rounded-xl text-xs border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">
+                  删除节点
+                </button>
+              </div>
+              <button id="mmExportSvgBtn" class="px-2.5 py-1.5 rounded-xl text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                ⬇️ 导出导图 (.svg)
+              </button>
+            </div>
+            <div class="glass-panel rounded-2xl p-3 overflow-auto">
+              <div class="text-xs text-[var(--muted-foreground)] mb-2">提示：点击任意节点选中它，在上方输入框修改名称或添加子节点。</div>
+              <svg id="mindmapSvg" class="w-full min-w-[680px] h-[440px] rounded-xl glass-subtle"></svg>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Floating Quick Scratchpad Drawer -->
+    <aside id="scratchpadDrawer" class="hidden fixed right-4 bottom-4 z-40 w-80 max-w-[calc(100vw-2rem)] glass-panel rounded-2xl p-4 shadow-xl space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold">⚡ 随手灵感便签</span>
+        <div class="flex items-center gap-1.5">
+          <button id="scratchToNoteBtn" class="px-2 py-0.5 rounded text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">转存笔记</button>
+          <button id="scratchCloseBtn" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] cursor-pointer">收起</button>
+        </div>
+      </div>
+      <textarea id="scratchpadInput" rows="6" placeholder="听听力/看文献时随时记下的生词或灵感（自动保存）..."
+                class="w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)] focus:outline-none"></textarea>
+    </aside>
+
+    <!-- Modular Plugins & Local Backup Modal -->
+    <div id="pluginsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"
+         style="background: color-mix(in srgb, var(--background) 60%, transparent); backdrop-filter: blur(8px);">
+      <div class="glass-panel rounded-2xl p-5 max-w-md w-full space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">🧩 模块化插件与本地数据备份</h3>
+          <button id="closePluginsModal" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer">关闭</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">顶部小组件开关（DIY 插件）</div>
+          <label class="flex items-center justify-between p-2.5 rounded-xl glass-subtle text-xs cursor-pointer">
+            <span>📅 雅思目标倒计时插件</span>
+            <input id="togglePluginCountdown" type="checkbox" checked class="accent-[var(--primary)]" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-xl glass-subtle text-xs cursor-pointer">
+            <span>💬 每日外企/雅思双语金句插件</span>
+            <input id="togglePluginQuote" type="checkbox" checked class="accent-[var(--primary)]" />
+          </label>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">全部本地数据导入导出（100% 本地掌控）</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportAllJsonBtn" class="py-2 px-3 rounded-xl text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+              ⬇️ 导出全量 JSON
+            </button>
+            <label class="py-2 px-3 rounded-xl text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] text-center cursor-pointer">
+              ⬆️ 导入恢复 JSON
+              <input id="importAllJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <button id="resetAllDataBtn" class="w-full py-1.5 px-3 rounded-xl text-xs border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">
+            恢复默认演示数据
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURATED DATA: IELTS > MNC > HRM > FLASHCARDS > NOTES & MINDMAP
+    // =========================================================================
+    const DEFAULT_DATA = {
+      activeNav: 'ielts',
+      scenery: 'rainy',
+      examDate: '2027-03-20',
+      plugins: { countdown: true, quote: true },
+      tts: { voiceName: 'AUTO', rate: 0.92 },
+      stats: { focusMins: 0, cardsReviewed: 0 },
+      bands: { L: 7.0, R: 7.5, W: 6.5, S: 6.5 },
+      ieltsTasks: [
+        { id: 't1', skill: 'Listening 听力', title: '精听 Cambridge 18 Section 3（学术讨论同义替换）', done: false },
+        { id: 't2', skill: 'Listening 听力', title: '梳理地图题方位词与高频拼写易错词', done: true },
+        { id: 't3', skill: 'Reading 阅读', title: '限时 18 分钟完成 1 篇 Heading + T/F/NG', done: false },
+        { id: 't4', skill: 'Reading 阅读', title: '整理 10 组阅读题干与原文的 Paraphrase', done: false },
+        { id: 't5', skill: 'Writing 写作', title: '完成 1 篇 Task 2 职场远程办公利弊分析（≥250词）', done: false },
+        { id: 't6', skill: 'Writing 写作', title: '复盘 Task 1 动态折线图趋势动词搭配', done: true },
+        { id: 't7', skill: 'Speaking 口语', title: '录练 Part 2：Describe a skill you learned recently', done: false },
+        { id: 't8', skill: 'Speaking 口语', title: '训练 Part 3 辩证句型（While..., it is undeniable that...）', done: false }
+      ],
+      writingDraft: { title: 'Remote work and employee productivity', type: 'task2_opinion', content: '' },
+      speakingDrafts: {},
+      starDrafts: {},
+      scratchpad: '',
+      flashcards: [
+        { id: 'fc1', deck: 'IELTS', front: 'ubiquitous', phonetic: '/juːˈbɪk.wɪ.təs/ · adj.', back: '无处不在的；普遍存在的（替代 very common）', example: 'Smartphones have become ubiquitous in modern corporate communication.', interval: 0, nextDue: 0 },
+        { id: 'fc2', deck: 'IELTS', front: 'mitigate', phonetic: '/ˈmɪt.ɪ.ɡeɪt/ · v.', back: '缓解；减轻（替代 reduce/make less bad）', example: 'Flexible working hours can effectively mitigate employee burnout.', interval: 0, nextDue: 0 },
+        { id: 'fc3', deck: 'IELTS', front: 'detrimental', phonetic: '/ˌdet.rɪˈmen.təl/ · adj.', back: '有害的；不利的（替代 bad/harmful）', example: 'Excessive overtime has a detrimental impact on long-term retention.', interval: 0, nextDue: 0 },
+        { id: 'fc4', deck: 'MNC', front: 'Stakeholder Alignment', phonetic: '外企高频协作术语', back: '利益相关方对齐（确保跨部门对目标、口径与期望达成一致）', example: 'Let us schedule a quick sync for stakeholder alignment before the Q3 launch.', interval: 0, nextDue: 0 },
+        { id: 'fc5', deck: 'MNC', front: 'Dotted-line Reporting', phonetic: '外企矩阵组织架构', back: '虚线汇报（向业务区域或职能专业线汇报，实线通常指行政直属老板）', example: 'In this matrix structure, the HRBP has a solid line to HRD and a dotted line to the BU head.', interval: 0, nextDue: 0 },
+        { id: 'fc6', deck: 'MNC', front: 'Bandwidth', phonetic: '/ˈbænd.wɪdθ/ · 职场喻义', back: '时间与精力余量（"I do not have the bandwidth right now" = 暂时腾不出手）', example: 'I would love to support, but my bandwidth is maxed out until Friday.', interval: 0, nextDue: 0 },
+        { id: 'fc7', deck: 'HRM', front: 'Competency Model', phonetic: '胜任力模型（冰山模型核心）', back: '区分绩优者与普通员工的知识、技能、价值观与内驱力组合', example: 'We redesigned the leadership competency model for our management trainee program.', interval: 0, nextDue: 0 },
+        { id: 'fc8', deck: 'HRM', front: 'Total Rewards', phonetic: '全面薪酬 / 总回报体系', back: '包含基本工资、绩效奖金、福利、工作生活平衡与职业发展的整体回报', example: 'Beyond base pay, our Total Rewards package emphasizes learning budgets and hybrid work.', interval: 0, nextDue: 0 },
+        { id: 'fc9', deck: 'HRM', front: 'HRBP / COE / SSC', phonetic: 'Ulrich HR 三支柱模型', back: '业务伙伴（贴近业务）/ 专家中心（政策设计）/ 共享服务中心（事务交付）', example: 'The HRBP partnered with the COE to roll out the new performance calibration guidelines.', interval: 0, nextDue: 0 }
+      ],
+      notes: [
+        {
+          id: 'n1',
+          folder: '01-雅思 IELTS',
+          title: '雅思写作 Task 2 高分因果链笔记',
+          content: '# Task 2 核心论证结构\n\n> 切忌只堆砌观点，每一段要做到 **Topic Sentence -> Explanation -> Example -> Mini-conclusion**。\n\n## 常用因果推进词\n- `This in turn leads to...`（这进而导致……）\n- `A telling example of this is...`（一个很有说服力的例子是……）\n- `Consequently, organizations are better positioned to...`\n\n## 职场类题目万能论点\n1. **Remote / Hybrid Work**：提升员工自主权（autonomy）与留存率，但需警惕沟通摩擦（communication friction）。'
+        },
+        {
+          id: 'n2',
+          folder: '02-外企 MNC',
+          title: '外企 1-on-1 与 Performance Review 避坑指南',
+          content: '# 外企 1-on-1 怎么开才高效？\n\n很多同学把 1-on-1 当成单纯的进度汇报（Status Update），其实进度完全可以异步发邮件或写在看板上。\n\n## 推荐议程结构（30 分钟）\n- **前 10 分钟**：卡点与需要 Manager 帮忙 **Unblock** 的跨部门问题。\n- **中间 10 分钟**：对齐优先级（Alignment）与期望校准。\n- **后 10 分钟**：个人成长反馈（Feedback）、下一季度可见度（Visibility）机会。'
+        },
+        {
+          id: 'n3',
+          folder: '03-HRM 学科',
+          title: 'Ulrich 三支柱模型与六大模块对比',
+          content: '# HRM 经典知识框架梳理\n\n## 1. 传统六大模块（职能视角）\n- 人力资源规划、招聘与配置、培训与开发、绩效管理、薪酬福利、员工关系。\n\n## 2. 现代三支柱（业务价值视角）\n- **HRBP**：懂业务的人力顾问，诊断组织痛点。\n- **COE**：薪酬、绩效、OD 制度与工具的研发大脑。\n- **SSC**：入转调离、考勤算薪标准化交付，追求效率与员工体验。'
+        }
+      ],
+      activeNoteId: 'n1',
+      mindmaps: {
+        hrm: {
+          id: 'root', label: 'HRM 人力资源管理体系', children: [
+            { id: 'h1', label: '现代三支柱模型', children: [
+              { id: 'h1a', label: 'HRBP 业务伙伴', children: [] },
+              { id: 'h1b', label: 'COE 领域专家中心', children: [] },
+              { id: 'h1c', label: 'SSC 共享服务中心', children: [] }
+            ]},
+            { id: 'h2', label: '传统六大模块', children: [
+              { id: 'h2a', label: '招聘与胜任力评估', children: [] },
+              { id: 'h2b', label: '绩效管理 (OKR/KPI)', children: [] },
+              { id: 'h2c', label: 'Total Rewards 薪酬激励', children: [] },
+              { id: 'h2d', label: '培训发展 (柯氏四级)', children: [] }
+            ]},
+            { id: 'h3', label: '经典理论基础', children: [
+              { id: 'h3a', label: '冰山模型', children: [] },
+              { id: 'h3b', label: '赫茨伯格双因素', children: [] }
+            ]}
+          ]
+        },
+        ielts: {
+          id: 'root', label: '雅思冲刺 7.5 全景', children: [
+            { id: 'i1', label: 'Listening 听力', children: [
+              { id: 'i1a', label: '同义替换识别', children: [] },
+              { id: 'i1b', label: 'Section 3/4 定位词', children: [] }
+            ]},
+            { id: 'i2', label: 'Reading 阅读', children: [
+              { id: 'i2a', label: 'T / F / NG 逻辑边界', children: [] },
+              { id: 'i2b', label: '平行阅读法控时', children: [] }
+            ]},
+            { id: 'i3', label: 'Writing 写作', children: [
+              { id: 'i3a', label: 'Task 1 数据趋势与对比', children: [] },
+              { id: 'i3b', label: 'Task 2 因果论证链', children: [] }
+            ]},
+            { id: 'i4', label: 'Speaking 口语', children: [
+              { id: 'i4a', label: 'Part 2 故事线素材库', children: [] },
+              { id: 'i4b', label: 'Part 3 辩证对比表达', children: [] }
+            ]}
+          ]
+        },
+        mnc: {
+          id: 'root', label: '外企职场沟通力', children: [
+            { id: 'm1', label: '组织与汇报线', children: [
+              { id: 'm1a', label: 'Solid vs Dotted Line', children: [] },
+              { id: 'm1b', label: 'Stakeholder 地图', children: [] }
+            ]},
+            { id: 'm2', label: '日常异步与会议', children: [
+              { id: 'm2a', label: 'BLUF 结论先行邮件', children: [] },
+              { id: 'm2b', label: '1-on-1 向上管理', children: [] }
+            ]},
+            { id: 'm3', label: '面试与绩效', children: [
+              { id: 'm3a', label: 'STAR 行为面试法', children: [] },
+              { id: 'm3b', label: 'Performance Calibration', children: [] }
+            ]}
+          ]
+        }
+      },
+      activeMindmapKey: 'hrm'
+    };
+
+    const PARAPHRASES = [
+      { topic: '职场与管理', basic: 'important / key', advanced: 'pivotal / paramount / indispensable', example: 'Transparent communication is pivotal to cross-functional alignment.' },
+      { topic: '职场与管理', basic: 'solve a problem', advanced: 'address / tackle / resolve an issue', example: 'HRBPs collaborate with managers to tackle high turnover proactively.' },
+      { topic: '科技与效率', basic: 'improve efficiency', advanced: 'streamline workflows / boost productivity', example: 'Automated onboarding tools significantly streamline HR workflows.' },
+      { topic: '科技与效率', basic: 'replace humans', advanced: 'displace traditional roles / render obsolete', example: 'Generative AI may displace repetitive tasks while creating analytical roles.' },
+      { topic: '教育与成长', basic: 'learn skills', advanced: 'acquire competencies / cultivate expertise', example: 'Employees should continuously cultivate transferable competencies.' },
+      { topic: '社会与心理', basic: 'feel stressed', advanced: 'suffer from burnout / experience chronic pressure', example: 'Unrealistic deadlines often cause employees to suffer from burnout.' },
+      { topic: '政府与政策', basic: 'make laws', advanced: 'enact legislation / enforce regulations', example: 'Governments must enact legislation to safeguard fair labor practices.' },
+      { topic: '趋势与变化', basic: 'increase fast', advanced: 'surge / skyrocket / witness a sharp rise', example: 'Demand for hybrid work policies has witnessed a sharp rise since 2020.' }
+    ];
+
+    const SPEAKING_CARDS = [
+      {
+        id: 'sp1', part: 'Part 1', title: 'Work & Study / Career Goals',
+        prompt: 'What do you like most about your current major or work, and what do you hope to do in the future?',
+        outline: ['直接回答核心方向（如 HR / 跨国企业运营）', '给出 1 个吸引你的原因（people-centric + strategic impact）', '补充一个具体日常习惯或目标（improving English for global teams）'],
+        sample: 'I am particularly drawn to human resource management because it sits right at the intersection of business strategy and human psychology. What excites me most is helping teams unlock their potential, and in the near future I aim to work as an HRBP in a multinational environment.'
+      },
+      {
+        id: 'sp2', part: 'Part 2', title: 'A skill you learned that took time',
+        prompt: 'Describe a practical skill you learned recently. You should say: what it was, how you learned it, what challenges you faced, and why it is useful.',
+        outline: ['背景引入：备考雅思/整理外企汇报能力', '过程细节：分模块训练、拆解模板、录音复盘', '挑战转折：一开始总是陷入自我审视、不敢开口', '结果收获：建立起结构化表达自信'],
+        sample: 'A skill I have been cultivating is structured business communication in English. At first, I hesitated whenever I had to present ideas in meetings, worrying too much about minor grammar slips. By practicing the STAR framework and recording my own answers daily, I shifted my focus from perfection to clarity.'
+      },
+      {
+        id: 'sp3', part: 'Part 3', title: 'Remote Work & Company Culture',
+        prompt: 'Do you think remote work makes it harder for companies to build strong corporate culture?',
+        outline: ['先给辩证立场：确实带来挑战，但并非不可解决', '挑战面：减少茶水间偶遇（water-cooler moments）和归属感', '解法面：通过规律 1-on-1、清晰 OKR 与线下聚会弥补'],
+        sample: 'While working remotely inevitably reduces spontaneous face-to-face bonding, I would not say it destroys company culture altogether. Rather, it shifts the burden onto leadership to design intentional rituals—such as transparent async updates and meaningful 1-on-1 check-ins.'
+      }
+    ];
+
+    const WRITING_SCAFFOLDS = {
+      task2_opinion: [
+        '1. Introduction：改写题目背景 + 明确个人立场（To a large extent, I agree that...）',
+        '2. Body 1：核心论点一 + 机理解释（This stems from the fact that...）+ 举例',
+        '3. Body 2：核心论点二 / 让步反驳（Admittedly, critics argue... However, ...）',
+        '4. Conclusion：重申核心观点（In conclusion, ...）+ 一句展望，不引入新论据'
+      ],
+      task2_discuss: [
+        '1. Introduction：点明争议双方 + 表明将在下文分析并给出倾向',
+        '2. Body 1：阐述视角 A 及其合理性（Proponents of ... maintain that...）',
+        '3. Body 2：阐述视角 B 及其深层原因（On the other hand, ...）+ 个人倾向',
+        '4. Conclusion：平衡总结双方条件，给出明确最终判断'
+      ],
+      task2_problem: [
+        '1. Introduction：现象改写 + 点明将剖析成因并提出可行对策',
+        '2. Body 1（Causes）：2 个深层原因（个人/企业/社会层面拆分）',
+        '3. Body 2（Solutions）：对应成因给出主体明确的方案（政府/公司/个人）',
+        '4. Conclusion：总结问题可缓解性，强调多方协同'
+      ],
+      task1_trend: [
+        '1. Introduction：1 句话同义改写图表对象、单位与时间跨度',
+        '2. Overview：最关键！概括整体趋势（上升/下降）与最大/最小极值，不写具体数字',
+        '3. Detail 1：按时间段或高值组别展开精准数据对比（surpassed / peaked at）',
+        '4. Detail 2：低值组别或交叉点描述（remained relatively stable / converged at）'
+      ]
+    };
+
+    const MNC_GLOSSARY = [
+      { cat: '高频缩写', term: 'OKR vs KPI', meaning: '目标与关键结果 vs 关键绩效指标。OKR 强调方向对齐与突破，KPI 强调过程与底线交付。', example: 'Our Q1 OKR is to elevate candidate experience, measured by a KPI of <14 days time-to-offer.' },
+      { cat: '协作黑话', term: 'Loop in / Keep in the loop', meaning: '把某人拉进邮件抄送或群聊同步进展，避免信息孤岛（Silo）。', example: 'Could you please loop Sarah in on this thread so Legal can sign off early?' },
+      { cat: '协作黑话', term: 'Push back', meaning: '礼貌但坚定地拒绝不合理排期或需求，通常要附带替代方案。', example: 'We had to push back on the Friday deadline and proposed a phased rollout instead.' },
+      { cat: '组织体系', term: 'Solid-line vs Dotted-line', meaning: '实线汇报（管绩效、晋升、考勤）vs 虚线汇报（管专业标准或区域业务协同）。', example: 'As a global HR specialist, I have a solid line to APAC HRD and a dotted line to HQ COE.' },
+      { cat: '沟通技巧', term: 'BLUF (Bottom Line Up Front)', meaning: '结论先行：外企写邮件/汇报时第一句话直接说结论和需要对方做什么。', example: 'BLUF: We need your budget approval by Wednesday 5 PM to lock the training vendor.' },
+      { cat: '绩效管理', term: 'Calibration / PIP', meaning: '绩效校准会（拉齐跨团队打分尺度） / 绩效改进计划（Performance Improvement Plan）。', example: 'Before releasing ratings, all managers attend a calibration session moderated by HRBP.' }
+    ];
+
+    const MNC_TEMPLATES = [
+      {
+        id: 'mt1', tag: '向上汇报', title: 'BLUF 周报 / 项目进度同步邮件',
+        subject: '[Weekly Sync] Q1 Campus Hiring Progress & 1 Risk to Flag',
+        body: `Hi [Manager Name],\n\nBLUF: Campus hiring is 80% on track, and I need your alignment on one budget reallocation by Thursday.\n\n1. Key Wins This Week:\n- Completed 35 final-round interviews with a 92% candidate satisfaction score.\n- Extended 12 offers; 9 accepted so far.\n\n2. Blocker & Ask:\n- Engineering headcount demand increased by 2 roles. Proposal: reallocate unused vendor budget to host an extra referral sprint.\n\nLet me know if you prefer to discuss this in tomorrow's 1-on-1.\n\nBest regards,\n[Your Name]`
+      },
+      {
+        id: 'mt2', tag: '温柔催办', title: '跨部门催促反馈（Gentle Follow-up）',
+        subject: 'Follow-up: Sign-off needed on New Onboarding Policy by EOD Thu',
+        body: `Hi [Colleague Name],\n\nHope your week is going well!\n\nJust bubbling this back up to the top of your inbox—we're aiming to finalize the updated hybrid onboarding policy before Friday's Town Hall.\n\nCould you let us know if Legal has any final edits by EOD Thursday? Happy to jump on a quick 10-min huddle if anything needs clarification.\n\nThanks so much for your partnership!\nBest,\n[Your Name]`
+      },
+      {
+        id: 'mt3', tag: '礼貌拒绝', title: '工作量饱和时礼貌 Push Back',
+        subject: 'Re: Urgent Request for Ad-hoc Compensation Analysis',
+        body: `Hi [Stakeholder Name],\n\nThanks for reaching out. I completely understand why this data is valuable for your Q2 planning.\n\nRight now, my bandwidth is fully committed to the annual performance calibration cycle through Wednesday. To make sure you get accurate numbers without compromising quality, I can either:\n- Option A: Deliver a high-level summary by Friday afternoon, or\n- Option B: Deprioritize [Task X] if your request takes higher priority (happy to align with [Manager] on this).\n\nWhich option works best for you?\n\nBest,\n[Your Name]`
+      }
+    ];
+
+    const STAR_PROMPTS = [
+      { id: 'st1', title: '跨部门推动冲突解决', q: 'Tell me about a time you had to align stakeholders with conflicting priorities.' },
+      { id: 'st2', title: '在信息模糊中主导落地', q: 'Describe a project where goals were ambiguous. How did you create structure and deliver?' },
+      { id: 'st3', title: '数据驱动的人力决策（HR向）', q: 'Give an example of how you used data or feedback to improve a people process.' }
+    ];
+
+    const HRM_PILLARS = [
+      { id: 'hrbp', group: 'triad', name: 'HRBP（业务伙伴）', en: 'HR Business Partner', role: '嵌入业务部门的战略伙伴，用人力和组织方案解决业务增长卡点。', metrics: ['人效比 (Revenue per Employee)', '核心人才保留率', '业务部门满意度'], focus: '诊断组织能力短板、辅助业务 Leader 搭班子、推落地绩效与文化。' },
+      { id: 'coe', group: 'triad', name: 'COE（领域专家中心）', en: 'Center of Expertise', role: 'HR 体系的设计大脑，负责薪酬、绩效、OD 组织发展、人才发展等专业方案研发。', metrics: ['制度采用率', '薪酬竞争力分位值', '培训柯氏四级评估转化率'], focus: '紧盯行业最佳实践（Best Practice），把复杂问题产品化、工具化。' },
+      { id: 'ssc', group: 'triad', name: 'SSC（共享服务中心）', en: 'Shared Services Center', role: '入转调离、考勤发薪、社保合规的标准化交付中心，强调效率与员工体验。', metrics: ['工单首响时间 (SLA)', '算薪准确率', '员工自助平台使用率'], focus: '流程自动化、降低重复事务成本、守住劳动用工合规底线。' },
+      { id: 'm1', group: 'six', name: '1. 人力资源规划', en: 'Workforce Planning', role: '根据战略预测未来 1-3 年需要多少人、什么结构的人（HC 预算与盘点）。', metrics: ['编制达成率', '人力成本占营收比'], focus: '避免“业务要人时招不到，淡季时冗余”。' },
+      { id: 'm2', group: 'six', name: '2. 招聘与配置', en: 'Talent Acquisition', role: '雇主品牌、渠道寻访、结构化面试与入职融入（Onboarding）。', metrics: ['Time-to-Fill (招聘周期)', 'Offer Acceptance Rate', '试用期留存率'], focus: '用冰山模型和 STAR 面试识别真正匹配文化与能力的人。' },
+      { id: 'm3', group: 'six', name: '3. 培训与开发', en: 'Learning & Development', role: '新员工训练营、领导力梯队（管培生/继任者计划）与专业技能提升。', metrics: ['培训覆盖率', 'IDP 个人发展计划完成率', '晋升内部供给率'], focus: '用 70-20-10 法则：70% 来自实战历练，20% 导师辅导，10% 课堂培训。' },
+      { id: 'm4', group: 'six', name: '4. 绩效管理', en: 'Performance Management', role: '目标设定（OKR/KPI）、过程辅导、评估校准（Calibration）与结果应用。', metrics: ['绩效面谈完成率', '高绩效员工留存率'], focus: '绩效不是年末打分秋后算账，而是持续的反馈与对齐。' },
+      { id: 'm5', group: 'six', name: '5. 薪酬福利', en: 'Compensation & Benefits', role: '固薪带宽设计（宽带薪酬）、短期奖金、长期激励（RSU/期权）与弹性福利。', metrics: ['Compa-Ratio（薪酬比较比率）', '核心岗位市场分位（如 P50/P75）'], focus: '兼顾外部竞争力、内部公平性与个人激励性。' },
+      { id: 'm6', group: 'six', name: '6. 员工关系', en: 'Employee Relations', role: '劳动合同合规、敬业度调研（eNPS）、冲突调解、文化建设与离职面谈。', metrics: ['eNPS 员工净推荐值', '主动离职率 (Voluntary Turnover)', '劳动仲裁胜诉/合规率'], focus: '预防大于救火：建立透明沟通通道与合法合规的制度证据链。' }
+    ];
+
+    const HRM_THEORIES = [
+      { name: '冰山胜任力模型 (Iceberg Model)', tag: '招聘 / 人才盘点', summary: '水面之上是知识、技能（易培养）；水面之下是价值观、自我认知、特质、动机（决定长期天花板）。', tip: '外企面试常说 "Hire for attitude, train for skill"，本质就是挖冰山下方。' },
+      { name: '赫茨伯格双因素理论 (Two-Factor Theory)', tag: '薪酬 / 激励', summary: '保健因素（薪资、环境、制度）做不好会让人不满，但做好了不会持续激励；真正激励人的是成长、认可与成就感。', tip: '别指望靠单方面加餐补解决核心骨干因缺乏成长空间而离职的问题。' },
+      { name: '柯氏四级培训评估 (Kirkpatrick Model)', tag: '培训与发展 L&D', summary: 'L1 反应层（满意度）-> L2 学习层（考试掌握）-> L3 行为层（工作中有没有用起来）-> L4 结果层（对业务指标贡献）。', tip: '大部分公司只做到 L1，真正高价值的 L&D 必须追踪到 L3 行为改变。' },
+      { name: '9宫格人才盘点 (9-Box Talent Grid)', tag: 'OD / 继任计划', summary: '横轴是绩效（Performance），纵轴是潜力（Potential），将员工分为九类以制定差异化培养、晋升或淘汰策略。', tip: '高绩效低潜力=中坚骨干，要稳定激励；高潜力低绩效=重点辅导或调整匹配岗位。' }
+    ];
+
+    const HRM_CASES = [
+      {
+        title: '实战场景 1：核心研发绩效满分，但态度傲慢导致团队配合受阻，HRBP 怎么破？',
+        analysis: '1. 拆解维度：区分“业绩（What）”与“价值观/协作行为（How）”，外企通常 What & How 各占权重；\n2. 1-on-1 事实反馈：用 SBI 模型（Situation-Behavior-Impact）指出具体会议行为对团队产出的影响，不贴标签；\n3. 设定改进期目标与导师辅导，并确保团队激励不再唯个人产出论。'
+      },
+      {
+        title: '实战场景 2：为什么外企常说“招聘一个错的人成本是年薪的 1.5~3 倍”？',
+        analysis: '1. 显性成本：猎头费、面试官时间成本、入职培训与试错薪资；\n2. 隐性成本：业务窗口期延误、拉低团队士气、Manager 辅导精力被严重挤占；\n3. 对策：严格执行结构化面试评分卡（Scorecard）与背景调查，宁缺毋滥。'
+      }
+    ];
+
+    const DAILY_QUOTES = [
+      { en: 'Clarity precedes mastery. Focus on one small block at a time.', zh: '清晰先于精通，每次只攻克一个小模块。' },
+      { en: 'Feedback is the breakfast of champions — treat every mistake as data.', zh: '反馈是成长的养分，把每次卡壳都当成校准数据。' },
+      { en: 'Culture eats strategy for breakfast, and alignment fuels execution.', zh: '文化决定上限，对齐驱动高效执行。' },
+      { en: 'Fluency is not the absence of hesitation; it is the courage to keep speaking.', zh: '流利不是从不卡顿，而是卡顿后依然从容表达下去。' }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCAL PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'focusdesk_workbench_v1';
+    let state = loadState();
+    let dirHandle = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          tts: { ...DEFAULT_DATA.tts, ...(parsed.tts || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save skipped:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 3. ANIMATED WINDOW SCENERY CANVAS (4 SCENES, THEME-AWARE)
+    // =========================================================================
+    const canvas = document.getElementById('sceneryCanvas');
+    const ctx = canvas.getContext('2d');
+    let drops = [];
+    let mistOffset = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      drops = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: 10 + Math.random() * 18,
+        speed: 4 + Math.random() * 5,
+        alpha: 0.15 + Math.random() * 0.25
+      }));
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const bg = cs.getPropertyValue('--background').trim() || '#11161c';
+      const primary = cs.getPropertyValue('--primary').trim() || '#3b82f6';
+      const fg = cs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+      return { bg, primary, fg };
+    }
+
+    function drawScenery() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const mode = state.scenery;
+      const { bg } = getThemeColors();
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (mode === 'clean') {
+        requestAnimationFrame(drawScenery);
+        return;
+      }
+
+      // Sky gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      if (mode === 'rainy') {
+        grad.addColorStop(0, '#10202b');
+        grad.addColorStop(0.55, '#1d3442');
+        grad.addColorStop(1, '#121c22');
+      } else if (mode === 'misty') {
+        grad.addColorStop(0, '#1e352f');
+        grad.addColorStop(0.6, '#35564d');
+        grad.addColorStop(1, '#182622');
+      } else {
+        grad.addColorStop(0, '#161422');
+        grad.addColorStop(0.55, '#292238');
+        grad.addColorStop(1, '#1a151b');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Distant mountain silhouettes
+      ctx.fillStyle = mode === 'misty' ? 'rgba(20, 40, 35, 0.55)' : 'rgba(10, 18, 26, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.72);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.52, w * 0.5, h * 0.68);
+      ctx.quadraticCurveTo(w * 0.78, h * 0.80, w, h * 0.60);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pine tree silhouettes on lower edge
+      ctx.fillStyle = 'rgba(8, 14, 18, 0.72)';
+      const step = Math.max(46, w / 22);
+      for (let x = 0; x < w + step; x += step) {
+        const treeH = 70 + ((x * 37) % 65);
+        ctx.beginPath();
+        ctx.moveTo(x, h);
+        ctx.lineTo(x + step * 0.45, h - treeH);
+        ctx.lineTo(x + step * 0.9, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (mode === 'rainy') {
+        ctx.strokeStyle = 'rgba(200, 225, 255, 0.26)';
+        ctx.lineWidth = 1;
+        for (const d of drops) {
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 1.8, d.y + d.len);
+          ctx.stroke();
+          d.y += d.speed;
+          d.x -= 0.4;
+          if (d.y > h) { d.y = -20; d.x = Math.random() * w; }
+        }
+      } else if (mode === 'misty') {
+        mistOffset += 0.35;
+        for (let i = 0; i < 3; i++) {
+          const y = h * (0.48 + i * 0.14);
+          const x = ((mistOffset * (i + 1) * 0.6) % (w + 300)) - 300;
+          const mg = ctx.createRadialGradient(x + 150, y, 20, x + 150, y, 260);
+          mg.addColorStop(0, 'rgba(220, 245, 235, 0.13)');
+          mg.addColorStop(1, 'rgba(220, 245, 235, 0)');
+          ctx.fillStyle = mg;
+          ctx.fillRect(0, y - 160, w, 320);
+        }
+      } else if (mode === 'midnight') {
+        // Warm study lamp glow on bottom-right
+        const lg = ctx.createRadialGradient(w * 0.82, h * 0.78, 10, w * 0.82, h * 0.78, Math.min(w, h) * 0.45);
+        lg.addColorStop(0, 'rgba(255, 195, 110, 0.24)');
+        lg.addColorStop(1, 'rgba(255, 195, 110, 0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Subtle window pane mullions
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h);
+      ctx.moveTo(0, h * 0.62); ctx.lineTo(w, h * 0.62);
+      ctx.stroke();
+
+      requestAnimationFrame(drawScenery);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('themechange', () => {});
+    resizeCanvas();
+    drawScenery();
+
+    // =========================================================================
+    // 4. WEB AUDIO AMBIENT SOUND SYNTHESIZER (NO EXTERNAL AUDIO NEEDED)
+    // =========================================================================
+    let audioCtx = null;
+    let ambientNode = null;
+    let gainNode = null;
+
+    function stopAmbientSound() {
+      if (ambientNode) {
+        try { ambientNode.stop(); } catch {}
+        ambientNode.disconnect();
+        ambientNode = null;
+      }
+    }
+
+    function startAmbientSound(type) {
+      stopAmbientSound();
+      if (type === 'none') return;
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = buffer.getChannelData(0);
+
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (type === 'brown') {
+          output[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = output[i];
+          output[i] *= 3.2;
+        } else if (type === 'rain') {
+          output[i] = (lastOut + 0.06 * white) / 1.06;
+          lastOut = output[i];
+          output[i] *= 1.8;
+        } else {
+          output[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = output[i];
+          output[i] *= 2.2 * (0.7 + 0.3 * Math.sin(i / 22050));
+        }
+      }
+
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = type === 'rain' ? 'bandpass' : 'lowpass';
+      filter.frequency.value = type === 'rain' ? 1100 : type === 'wind' ? 420 : 320;
+
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = parseFloat(document.getElementById('volumeSlider').value) * 0.35;
+
+      source.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      source.start();
+      ambientNode = source;
+    }
+
+    function playChime() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.2);
+    }
+
+    // =========================================================================
+    // 5. POMODORO FOCUS TIMER
+    // =========================================================================
+    let pomoTotalSecs = 25 * 60;
+    let pomoLeftSecs = 25 * 60;
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    function updatePomoUI() {
+      const m = String(Math.floor(pomoLeftSecs / 60)).padStart(2, '0');
+      const s = String(pomoLeftSecs % 60).padStart(2, '0');
+      const str = `${m}:${s}`;
+      document.getElementById('pomoDisplay').textContent = str;
+      document.getElementById('mobilePomoText').textContent = str;
+      document.getElementById('pomoStartBtn').textContent = pomoRunning ? '暂停专注' : '开始专注';
+      document.getElementById('statFocusMins').textContent = state.stats.focusMins;
+      document.getElementById('statCardsReviewed').textContent = state.stats.cardsReviewed;
+    }
+
+    function togglePomo() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+      } else {
+        pomoRunning = true;
+        pomoInterval = setInterval(() => {
+          if (pomoLeftSecs > 0) {
+            pomoLeftSecs--;
+            if (pomoLeftSecs % 60 === 0 && pomoTotalSecs >= 25 * 60) {
+              state.stats.focusMins++;
+              saveState();
+            }
+            updatePomoUI();
+          } else {
+            clearInterval(pomoInterval);
+            pomoRunning = false;
+            playChime();
+            showToast('本轮专注完成！起身喝口水放松一下');
+            updatePomoUI();
+          }
+        }, 1000);
+      }
+      updatePomoUI();
+    }
+
+    document.getElementById('pomoStartBtn').addEventListener('click', togglePomo);
+    document.getElementById('mobilePomoBtn').addEventListener('click', togglePomo);
+    document.getElementById('pomoResetBtn').addEventListener('click', () => {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoLeftSecs = pomoTotalSecs;
+      updatePomoUI();
+    });
+    document.querySelectorAll('.pomo-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        const mins = Number(btn.dataset.pomo);
+        pomoTotalSecs = mins * 60;
+        pomoLeftSecs = mins * 60;
+        document.getElementById('pomoModeLabel').textContent = mins === 5 ? '5 分钟休息' : `${mins} 分钟专注`;
+        updatePomoUI();
+      });
+    });
+
+    // =========================================================================
+    // 6. NAVIGATION, ZEN MODE, PLUGINS & BACKUP
+    // =========================================================================
+    function switchNav(key) {
+      state.activeNav = key;
+      saveState();
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${key}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === key;
+        btn.style.background = active ? 'color-mix(in srgb, var(--primary) 16%, transparent)' : 'transparent';
+        btn.style.color = active ? 'var(--primary)' : 'var(--foreground)';
+      });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+    });
+
+    // Zen mode
+    document.getElementById('zenToggleBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('hidden');
+      document.getElementById('zenExitBtn').classList.remove('hidden');
+      showToast('已进入纯享专注模式');
+    });
+    document.getElementById('zenExitBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('hidden');
+      document.getElementById('zenExitBtn').classList.add('hidden');
+    });
+
+    // Scenery & Sound
+    const scenerySelect = document.getElementById('scenerySelect');
+    scenerySelect.value = state.scenery;
+    scenerySelect.addEventListener('change', () => {
+      state.scenery = scenerySelect.value;
+      saveState();
+    });
+    document.getElementById('soundSelect').addEventListener('change', (e) => startAmbientSound(e.target.value));
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+      if (gainNode) gainNode.gain.value = parseFloat(e.target.value) * 0.35;
+    });
+
+    // Plugins: Countdown & Daily Quote
+    let quoteIdx = 0;
+    function renderPlugins() {
+      const strip = document.getElementById('pluginStrip');
+      const cCard = document.getElementById('pluginCountdownCard');
+      const qCard = document.getElementById('pluginQuoteCard');
+      cCard.classList.toggle('hidden', !state.plugins.countdown);
+      qCard.classList.toggle('hidden', !state.plugins.quote);
+      strip.classList.toggle('hidden', !state.plugins.countdown && !state.plugins.quote);
+
+      document.getElementById('examDateInput').value = state.examDate;
+      const diff = Math.ceil((new Date(state.examDate) - new Date()) / 86400000);
+      document.getElementById('daysLeftText').textContent = Number.isFinite(diff) ? Math.max(0, diff) : '--';
+
+      const q = DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length];
+      document.getElementById('dailyQuoteEn').textContent = q.en;
+      document.getElementById('dailyQuoteZh').textContent = q.zh;
+    }
+
+    document.getElementById('examDateInput').addEventListener('change', (e) => {
+      state.examDate = e.target.value;
+      saveState();
+      renderPlugins();
+    });
+    document.getElementById('nextQuoteBtn').addEventListener('click', () => {
+      quoteIdx++;
+      renderPlugins();
+    });
+    document.getElementById('dailyQuoteEn').addEventListener('click', () => speakText(DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length].en));
+
+    // Scratchpad
+    const scratchInput = document.getElementById('scratchpadInput');
+    scratchInput.value = state.scratchpad || '';
+    scratchInput.addEventListener('input', () => {
+      state.scratchpad = scratchInput.value;
+      saveState();
+    });
+    document.getElementById('scratchpadToggleBtn').addEventListener('click', () => {
+      document.getElementById('scratchpadDrawer').classList.toggle('hidden');
+    });
+    document.getElementById('scratchCloseBtn').addEventListener('click', () => {
+      document.getElementById('scratchpadDrawer').classList.add('hidden');
+    });
+    document.getElementById('scratchToNoteBtn').addEventListener('click', () => {
+      if (!scratchInput.value.trim()) return showToast('便签为空，先写点内容吧');
+      const id = 'n_' + Date.now();
+      state.notes.unshift({
+        id,
+        folder: '04-每日复盘',
+        title: `随手记归档 (${new Date().toLocaleDateString()})`,
+        content: scratchInput.value
+      });
+      state.activeNoteId = id;
+      scratchInput.value = '';
+      state.scratchpad = '';
+      saveState();
+      renderNotes();
+      switchNav('notes');
+      setNotesMode('markdown');
+      showToast('已转存到「04-每日复盘」笔记');
+    });
+
+    // Plugins modal & Full JSON Backup
+    document.getElementById('pluginsModalBtn').addEventListener('click', () => {
+      document.getElementById('togglePluginCountdown').checked = state.plugins.countdown;
+      document.getElementById('togglePluginQuote').checked = state.plugins.quote;
+      document.getElementById('pluginsModal').classList.remove('hidden');
+    });
+    document.getElementById('closePluginsModal').addEventListener('click', () => {
+      document.getElementById('pluginsModal').classList.add('hidden');
+    });
+    document.getElementById('togglePluginCountdown').addEventListener('change', (e) => {
+      state.plugins.countdown = e.target.checked; saveState(); renderPlugins();
+    });
+    document.getElementById('togglePluginQuote').addEventListener('change', (e) => {
+      state.plugins.quote = e.target.checked; saveState(); renderPlugins();
+    });
+    document.getElementById('exportAllJsonBtn').addEventListener('click', () => {
+      downloadFile(`focusdesk-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('已导出全量工作台备份 JSON');
+    });
+    document.getElementById('importAllJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(reader.result) };
+          saveState();
+          initAllViews();
+          document.getElementById('pluginsModal').classList.add('hidden');
+          showToast('备份已成功导入恢复');
+        } catch { showToast('JSON 格式有误'); }
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_DATA);
+      saveState();
+      initAllViews();
+      document.getElementById('pluginsModal').classList.add('hidden');
+      showToast('已恢复默认演示数据');
+    });
+
+    // =========================================================================
+    // 7. VIEW 1: IELTS MODULE
+    // =========================================================================
+    function calcIeltsOverall() {
+      const l = parseFloat(document.getElementById('bandL').value) || 0;
+      const r = parseFloat(document.getElementById('bandR').value) || 0;
+      const w = parseFloat(document.getElementById('bandW').value) || 0;
+      const s = parseFloat(document.getElementById('bandS').value) || 0;
+      state.bands = { L: l, R: r, W: w, S: s };
+      saveState();
+      const avg = (l + r + w + s) / 4;
+      const overall = Math.round(avg * 2) / 2;
+      document.getElementById('bandOverall').textContent = overall.toFixed(1);
+    }
+    ['bandL', 'bandR', 'bandW', 'bandS'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcIeltsOverall);
+    });
+
+    function setIeltsTab(tab) {
+      document.querySelectorAll('.ielts-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`ielts-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.ielts-tab').forEach(b => {
+        const active = b.dataset.ieltsTab === tab;
+        b.style.background = active ? 'var(--primary)' : 'color-mix(in srgb, var(--card) 82%, transparent)';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        b.style.border = '1px solid var(--border)';
+      });
+    }
+    document.querySelectorAll('.ielts-tab').forEach(b => b.addEventListener('click', () => setIeltsTab(b.dataset.ieltsTab)));
+
+    function renderIeltsTasks() {
+      const container = document.getElementById('ielts-tab-tasks');
+      const groups = {};
+      for (const t of state.ieltsTasks) {
+        groups[t.skill] = groups[t.skill] || [];
+        groups[t.skill].push(t);
+      }
+      container.innerHTML = Object.entries(groups).map(([skill, items]) => {
+        const doneCount = items.filter(i => i.done).length;
+        return `
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">${skill}</h3>
+              <span class="text-xs text-[var(--muted-foreground)] font-mono">${doneCount}/${items.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(t => `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl glass-subtle text-xs cursor-pointer">
+                  <input type="checkbox" data-task-id="${t.id}" ${t.done ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
+                  <span class="${t.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${t.title}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('input[data-task-id]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = state.ieltsTasks.find(x => x.id === cb.dataset.taskId);
+          if (item) { item.done = cb.checked; saveState(); renderIeltsTasks(); }
+        });
+      });
+    }
+
+    let activeParaTopic = '全部';
+    function renderParaphrases() {
+      const topics = ['全部', ...new Set(PARAPHRASES.map(p => p.topic))];
+      document.getElementById('paraTopicFilters').innerHTML = topics.map(tp => `
+        <button data-pt="${tp}" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer ${tp === activeParaTopic ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)]'}">${tp}</button>
+      `).join('');
+      document.querySelectorAll('#paraTopicFilters button').forEach(b => b.addEventListener('click', () => { activeParaTopic = b.dataset.pt; renderParaphrases(); }));
+
+      const q = document.getElementById('paraSearchInput').value.trim().toLowerCase();
+      const filtered = PARAPHRASES.filter(p =>
+        (activeParaTopic === '全部' || p.topic === activeParaTopic) &&
+        (!q || p.basic.toLowerCase().includes(q) || p.advanced.toLowerCase().includes(q) || p.example.toLowerCase().includes(q))
+      );
+
+      document.getElementById('paraGrid').innerHTML = filtered.map((p, idx) => `
+        <div class="glass-panel rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${p.topic}</span>
+            <button data-add-para="${idx}" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">+ 存入闪卡</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="line-through text-[var(--muted-foreground)]">${p.basic}</span>
+            <span>→</span>
+            <span class="font-bold text-[var(--primary)] text-sm">${p.advanced}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">${p.example}</p>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-add-para]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = filtered[Number(btn.dataset.addPara)];
+          addFlashcard('IELTS', item.advanced, `替代: ${item.basic}`, `${item.topic}高分同义替换`, item.example);
+        });
+      });
+    }
+    document.getElementById('paraSearchInput').addEventListener('input', renderParaphrases);
+
+    let activeSpeakingId = SPEAKING_CARDS[0].id;
+    function renderSpeaking() {
+      document.getElementById('speakingList').innerHTML = SPEAKING_CARDS.map(c => `
+        <button data-sp="${c.id}" class="w-full text-left p-3 rounded-xl text-xs transition cursor-pointer ${c.id === activeSpeakingId ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'glass-subtle hover:bg-[var(--secondary)]'}">
+          <div class="font-bold">${c.part} · ${c.title}</div>
+          <div class="opacity-80 mt-0.5 truncate">${c.prompt}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { activeSpeakingId = b.dataset.sp; renderSpeaking(); }));
+
+      const cur = SPEAKING_CARDS.find(c => c.id === activeSpeakingId) || SPEAKING_CARDS[0];
+      const draft = state.speakingDrafts[cur.id] || '';
+      document.getElementById('speakingDetail').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="text-xs text-[var(--primary)] font-semibold">${cur.part}</span>
+            <h3 class="text-base font-bold mt-0.5">${cur.title}</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="speakPromptBtn" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">🔊 读题目</button>
+            <button id="speakSampleBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0">🔊 听示范朗读</button>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl glass-subtle flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              <span>发音音色</span>
+              <select id="speakingVoiceSelect" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] max-w-[210px]"></select>
+            </label>
+            <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              <span>语速</span>
+              <select id="speakingRateSelect" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]">
+                <option value="0.82">0.82x 慢速精听</option>
+                <option value="0.92">0.92x 雅思标准</option>
+                <option value="1.0">1.0x 原速</option>
+                <option value="1.08">1.08x 偏快</option>
+              </select>
+            </label>
+          </div>
+          <span id="ttsVoiceNotice" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <p class="p-3 rounded-xl glass-subtle text-xs font-medium">${cur.prompt}</p>
+        <div>
+          <div class="text-xs font-semibold mb-1.5">答题拆解思路：</div>
+          <ul class="space-y-1 text-xs text-[var(--muted-foreground)] list-disc pl-5">
+            ${cur.outline.map(o => `<li>${o}</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <div class="text-xs font-semibold mb-1">高分参考示范：</div>
+          <p class="p-3 rounded-xl glass-subtle text-xs leading-relaxed">${cur.sample}</p>
+        </div>
+        <div>
+          <label class="text-xs font-semibold block mb-1">我的专属回答草稿（自动保存）：</label>
+          <textarea id="spDraftInput" rows="4" placeholder="套用上方思路写下你的个人真实经历..." class="w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]">${draft}</textarea>
+        </div>
+      `;
+      populateSpeakingVoiceUI();
+      document.getElementById('speakingRateSelect').value = String(state.tts.rate || 0.92);
+      document.getElementById('speakingRateSelect').addEventListener('change', (e) => {
+        state.tts.rate = parseFloat(e.target.value);
+        saveState();
+      });
+      document.getElementById('speakingVoiceSelect').addEventListener('change', (e) => {
+        state.tts.voiceName = e.target.value;
+        saveState();
+        populateSpeakingVoiceUI();
+      });
+      document.getElementById('speakPromptBtn').addEventListener('click', () => toggleSpeak(cur.prompt, 'speakPromptBtn', '🔊 读题目'));
+      document.getElementById('speakSampleBtn').addEventListener('click', () => toggleSpeak(cur.sample, 'speakSampleBtn', '🔊 听示范朗读'));
+      document.getElementById('spDraftInput').addEventListener('input', (e) => {
+        state.speakingDrafts[cur.id] = e.target.value;
+        saveState();
+      });
+    }
+
+    function renderWritingScaffold() {
+      const type = document.getElementById('writingTaskType').value;
+      const lines = WRITING_SCAFFOLDS[type] || [];
+      document.getElementById('writingScaffoldBox').innerHTML = lines.map(l => `
+        <div class="p-2.5 rounded-xl glass-subtle leading-relaxed">${l}</div>
+      `).join('');
+    }
+    function updateWritingCount() {
+      const text = document.getElementById('writingTextarea').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      document.getElementById('wordCountBadge').textContent = `${words} words`;
+      const isTask1 = document.getElementById('writingTaskType').value.startsWith('task1');
+      const target = isTask1 ? 150 : 250;
+      document.getElementById('writingTargetStatus').textContent = words >= target ? `✅ 已达到 ${target} 词目标` : `还差 ${target - words} 词达标`;
+    }
+    document.getElementById('writingTaskType').addEventListener('change', () => {
+      state.writingDraft.type = document.getElementById('writingTaskType').value;
+      saveState();
+      renderWritingScaffold();
+      updateWritingCount();
+    });
+    document.getElementById('writingPromptTitle').addEventListener('input', (e) => {
+      state.writingDraft.title = e.target.value; saveState();
+    });
+    document.getElementById('writingTextarea').addEventListener('input', (e) => {
+      state.writingDraft.content = e.target.value; saveState(); updateWritingCount();
+    });
+    document.getElementById('saveWritingToNoteBtn').addEventListener('click', () => {
+      const content = document.getElementById('writingTextarea').value.trim();
+      if (!content) return showToast('请先写一点正文再保存');
+      const title = document.getElementById('writingPromptTitle').value.trim() || '雅思写作练习';
+      const id = 'n_' + Date.now();
+      state.notes.unshift({ id, folder: '01-雅思 IELTS', title, content: `# ${title}\n\n${content}` });
+      state.activeNoteId = id;
+      saveState();
+      renderNotes();
+      showToast('已保存到「01-雅思 IELTS」笔记');
+    });
+
+    // =========================================================================
+    // 8. VIEW 2: MNC (外企知识)
+    // =========================================================================
+    function setMncTab(tab) {
+      document.querySelectorAll('.mnc-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`mnc-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.mnc-tab').forEach(b => {
+        const active = b.dataset.mncTab === tab;
+        b.style.background = active ? 'var(--primary)' : 'color-mix(in srgb, var(--card) 82%, transparent)';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        b.style.border = '1px solid var(--border)';
+      });
+    }
+    document.querySelectorAll('.mnc-tab').forEach(b => b.addEventListener('click', () => setMncTab(b.dataset.mncTab)));
+
+    let activeMncCat = '全部';
+    function renderMncGlossary() {
+      const cats = ['全部', ...new Set(MNC_GLOSSARY.map(g => g.cat))];
+      document.getElementById('mncCategoryFilters').innerHTML = cats.map(c => `
+        <button data-mc="${c}" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer ${c === activeMncCat ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)]'}">${c}</button>
+      `).join('');
+      document.querySelectorAll('#mncCategoryFilters button').forEach(b => b.addEventListener('click', () => { activeMncCat = b.dataset.mc; renderMncGlossary(); }));
+
+      const q = document.getElementById('mncSearchInput').value.trim().toLowerCase();
+      const filtered = MNC_GLOSSARY.filter(g =>
+        (activeMncCat === '全部' || g.cat === activeMncCat) &&
+        (!q || g.term.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q))
+      );
+
+      document.getElementById('mncGlossaryGrid').innerHTML = filtered.map((g, idx) => `
+        <div class="glass-panel rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${g.cat}</span>
+            <button data-add-mnc="${idx}" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">+ 存入闪卡</button>
+          </div>
+          <div class="text-sm font-bold text-[var(--primary)]">${g.term}</div>
+          <p class="text-xs">${g.meaning}</p>
+          <p class="text-xs text-[var(--muted-foreground)] p-2 rounded-lg glass-subtle">${g.example}</p>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-add-mnc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = filtered[Number(btn.dataset.addMnc)];
+          addFlashcard('MNC', g.term, g.meaning, g.cat, g.example);
+        });
+      });
+    }
+    document.getElementById('mncSearchInput').addEventListener('input', renderMncGlossary);
+
+    let activeMncTplId = MNC_TEMPLATES[0].id;
+    function renderMncTemplates() {
+      document.getElementById('mncTemplateList').innerHTML = MNC_TEMPLATES.map(t => `
+        <button data-mt="${t.id}" class="w-full text-left p-3 rounded-xl text-xs transition cursor-pointer ${t.id === activeMncTplId ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'glass-subtle hover:bg-[var(--secondary)]'}">
+          <div class="opacity-75">${t.tag}</div>
+          <div class="font-bold mt-0.5">${t.title}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-mt]').forEach(b => b.addEventListener('click', () => { activeMncTplId = b.dataset.mt; renderMncTemplates(); }));
+
+      const cur = MNC_TEMPLATES.find(t => t.id === activeMncTplId) || MNC_TEMPLATES[0];
+      document.getElementById('mncTemplateDetail').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs text-[var(--primary)] font-semibold">${cur.tag}</span>
+            <h3 class="text-sm font-bold">${cur.title}</h3>
+          </div>
+          <button id="copyMncTplBtn" class="px-3 py-1.5 rounded-lg text-xs bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">复制模板</button>
+        </div>
+        <div class="p-2.5 rounded-xl glass-subtle text-xs"><strong>Subject:</strong> ${cur.subject}</div>
+        <pre class="p-3.5 rounded-xl glass-subtle text-xs whitespace-pre-wrap font-sans leading-relaxed">${cur.body}</pre>
+      `;
+      document.getElementById('copyMncTplBtn').addEventListener('click', () => {
+        navigator.clipboard?.writeText(`Subject: ${cur.subject}\n\n${cur.body}`);
+        showToast('邮件模板已复制到剪贴板');
+      });
+    }
+
+    let activeStarId = STAR_PROMPTS[0].id;
+    function renderStarWorkspace() {
+      document.getElementById('starPromptList').innerHTML = `
+        <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">选择行为面试题</div>
+        ${STAR_PROMPTS.map(sp => `
+          <button data-star-id="${sp.id}" class="w-full text-left p-2.5 rounded-xl text-xs cursor-pointer ${sp.id === activeStarId ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'glass-subtle hover:bg-[var(--secondary)]'}">
+            <div class="font-bold">${sp.title}</div>
+            <div class="opacity-80 mt-0.5">${sp.q}</div>
+          </button>
+        `).join('')}
+      `;
+      document.querySelectorAll('[data-star-id]').forEach(b => b.addEventListener('click', () => { activeStarId = b.dataset.starId; renderStarWorkspace(); }));
+
+      const cur = STAR_PROMPTS.find(s => s.id === activeStarId) || STAR_PROMPTS[0];
+      document.getElementById('starCurrentQuestion').textContent = cur.q;
+      const d = state.starDrafts[cur.id] || { s: '', t: '', a: '', r: '' };
+      document.getElementById('starS').value = d.s;
+      document.getElementById('starT').value = d.t;
+      document.getElementById('starA').value = d.a;
+      document.getElementById('starR').value = d.r;
+    }
+    ['starS', 'starT', 'starA', 'starR'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        state.starDrafts[activeStarId] = {
+          s: document.getElementById('starS').value,
+          t: document.getElementById('starT').value,
+          a: document.getElementById('starA').value,
+          r: document.getElementById('starR').value
+        };
+        saveState();
+      });
+    });
+    document.getElementById('saveStarToNoteBtn').addEventListener('click', () => {
+      const cur = STAR_PROMPTS.find(s => s.id === activeStarId);
+      const d = state.starDrafts[activeStarId] || {};
+      const md = `# STAR 面试备忘：${cur.title}\n\n> Question: ${cur.q}\n\n- **Situation**: ${d.s || '(待补)'}\n- **Task**: ${d.t || '(待补)'}\n- **Action**: ${d.a || '(待补)'}\n- **Result**: ${d.r || '(待补)'}`;
+      const id = 'n_' + Date.now();
+      state.notes.unshift({ id, folder: '02-外企 MNC', title: `STAR · ${cur.title}`, content: md });
+      state.activeNoteId = id;
+      saveState();
+      renderNotes();
+      showToast('已导出至「02-外企 MNC」笔记');
+    });
+
+    // =========================================================================
+    // 9. VIEW 3: HRM (人力资源管理)
+    // =========================================================================
+    function setHrmTab(tab) {
+      document.querySelectorAll('.hrm-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`hrm-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.hrm-tab').forEach(b => {
+        const active = b.dataset.hrmTab === tab;
+        b.style.background = active ? 'var(--primary)' : 'color-mix(in srgb, var(--card) 82%, transparent)';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        b.style.border = '1px solid var(--border)';
+      });
+    }
+    document.querySelectorAll('.hrm-tab').forEach(b => b.addEventListener('click', () => setHrmTab(b.dataset.hrmTab)));
+
+    let activeHrmId = 'hrbp';
+    function renderHrmPillars() {
+      const triads = HRM_PILLARS.filter(p => p.group === 'triad');
+      const sixes = HRM_PILLARS.filter(p => p.group === 'six');
+      const mkBtn = (p) => `
+        <button data-hp="${p.id}" class="text-left px-3 py-2 rounded-xl text-xs font-medium cursor-pointer ${p.id === activeHrmId ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'glass-subtle hover:bg-[var(--secondary)]'}">
+          ${p.name}
+        </button>
+      `;
+      document.getElementById('hrmTriadBtns').innerHTML = triads.map(mkBtn).join('');
+      document.getElementById('hrmSixBtns').innerHTML = sixes.map(mkBtn).join('');
+      document.querySelectorAll('[data-hp]').forEach(b => b.addEventListener('click', () => { activeHrmId = b.dataset.hp; renderHrmPillars(); }));
+
+      const cur = HRM_PILLARS.find(p => p.id === activeHrmId) || HRM_PILLARS[0];
+      document.getElementById('hrmPillarDetail').innerHTML = `
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <div class="text-xs text-[var(--primary)] font-semibold">${cur.en}</div>
+            <h3 class="text-lg font-bold mt-0.5">${cur.name}</h3>
+          </div>
+          <button id="addHrmFlashBtn" class="px-3 py-1.5 rounded-xl text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">+ 存为双语闪卡</button>
+        </div>
+        <div class="p-3.5 rounded-xl glass-subtle text-xs leading-relaxed">
+          <strong>核心定位：</strong>${cur.role}
+        </div>
+        <div>
+          <div class="text-xs font-semibold mb-2">核心衡量指标 (Key Metrics)：</div>
+          <div class="flex flex-wrap gap-2">
+            ${cur.metrics.map(m => `<span class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">${m}</span>`).join('')}
+          </div>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">实务破局点：</strong>${cur.focus}
+        </div>
+      `;
+      document.getElementById('addHrmFlashBtn').addEventListener('click', () => {
+        addFlashcard('HRM', cur.en, cur.name + '：' + cur.role, 'HRM 体系核心模块', `Key metrics: ${cur.metrics.join(', ')}`);
+      });
+    }
+
+    function renderHrmTheoriesAndCases() {
+      document.getElementById('hrm-tab-theories').innerHTML = HRM_THEORIES.map((t, i) => `
+        <div class="glass-panel rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${t.tag}</span>
+            <button data-add-th="${i}" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">+ 存入闪卡</button>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--primary)]">${t.name}</h3>
+          <p class="text-xs leading-relaxed">${t.summary}</p>
+          <p class="text-xs text-[var(--muted-foreground)] p-2.5 rounded-xl glass-subtle">💡 实操洞察：${t.tip}</p>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-add-th]').forEach(b => {
+        b.addEventListener('click', () => {
+          const t = HRM_THEORIES[Number(b.dataset.addTh)];
+          addFlashcard('HRM', t.name, t.summary, t.tag, t.tip);
+        });
+      });
+
+      document.getElementById('hrm-tab-cases').innerHTML = HRM_CASES.map(c => `
+        <div class="glass-panel rounded-2xl p-4 md:p-5 space-y-2.5">
+          <h3 class="text-sm font-bold">${c.title}</h3>
+          <pre class="text-xs whitespace-pre-wrap font-sans leading-relaxed text-[var(--muted-foreground)]">${c.analysis}</pre>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. VIEW 4: BILINGUAL FLASHCARDS (SRS)
+    // =========================================================================
+    let activeDeck = 'ALL';
+    let currentCard = null;
+
+    function addFlashcard(deck, front, back, phonetic, example) {
+      if (state.flashcards.some(c => c.front.toLowerCase() === front.toLowerCase())) {
+        showToast('该词条已在你的闪卡库中');
+        return;
+      }
+      state.flashcards.unshift({
+        id: 'fc_' + Date.now(),
+        deck, front, back, phonetic: phonetic || deck, example: example || '',
+        interval: 0, nextDue: 0
+      });
+      saveState();
+      renderFlashcards();
+      showToast(`已加入「${deck}」闪卡库`);
+    }
+
+    function getDueCards(deck) {
+      const now = Date.now();
+      return state.flashcards.filter(c => (deck === 'ALL' || c.deck === deck) && c.nextDue <= now);
+    }
+
+    function renderFlashcards() {
+      const decks = ['ALL', 'IELTS', 'MNC', 'HRM'];
+      const labels = { ALL: '全部卡组', IELTS: '雅思 IELTS', MNC: '外企 MNC', HRM: '人力 HRM' };
+      document.getElementById('deckFilters').innerHTML = decks.map(d => `
+        <button data-dk="${d}" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer ${d === activeDeck ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)]'}">${labels[d]}</button>
+      `).join('');
+      document.querySelectorAll('#deckFilters button').forEach(b => b.addEventListener('click', () => { activeDeck = b.dataset.dk; renderFlashcards(); }));
+
+      const allDue = getDueCards('ALL').length;
+      document.getElementById('dueBadge').textContent = allDue;
+
+      const pool = state.flashcards.filter(c => activeDeck === 'ALL' || c.deck === activeDeck);
+      const dueList = getDueCards(activeDeck);
+      document.getElementById('deckStatsText').textContent = `待复习 ${dueList.length} / 总计 ${pool.length}`;
+
+      currentCard = dueList[0] || pool[0] || null;
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.remove('is-flipped');
+
+      if (!currentCard) {
+        document.getElementById('fcFrontText').textContent = '暂无卡片';
+        return;
+      }
+      document.getElementById('fcDeckTag').textContent = currentCard.deck;
+      document.getElementById('fcBackDeckTag').textContent = currentCard.deck;
+      document.getElementById('fcFrontText').textContent = currentCard.front;
+      document.getElementById('fcPhonetic').textContent = currentCard.phonetic || '';
+      document.getElementById('fcBackMeaning').textContent = currentCard.back;
+      document.getElementById('fcBackExample').textContent = currentCard.example || '暂无例句';
+      document.getElementById('fcIntervalInfo').textContent = dueList.length ? `待复习 (${dueList.length} 张)` : '本轮已全部刷完 · 自由巩固';
+    }
+
+    document.getElementById('flashcardInner').addEventListener('click', (e) => {
+      if (e.target.closest('#fcSpeakBtn')) return;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped');
+    });
+
+    // Smart Web Speech API TTS manager (prioritizes natural/neural English voices)
+    let ttsState = { activeBtnId: null, defaultLabel: '', queue: [], token: 0 };
+
+    function scoreEnglishVoice(v) {
+      const name = (v.name || '').toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      if (!lang.startsWith('en')) return -1;
+
+      let score = 10;
+      // Strongly prefer neural / online / natural / enhanced voices
+      if (name.includes('natural')) score += 120;
+      if (name.includes('online')) score += 60;
+      if (name.includes('neural')) score += 80;
+      if (name.includes('enhanced') || name.includes('premium')) score += 70;
+      if (name.includes('google')) score += 55;
+      if (name.includes('aria') || name.includes('jenny') || name.includes('guy') || name.includes('sonia') || name.includes('libby') || name.includes('ryan')) score += 45;
+      if (name.includes('samantha') || name.includes('daniel') || name.includes('moira') || name.includes('karen') || name.includes('ava') || name.includes('allison') || name.includes('serena') || name.includes('oliver')) score += 40;
+
+      // Prefer British/US/Australian/Canadian accents for IELTS
+      if (lang === 'en-gb') score += 18;
+      else if (lang === 'en-us') score += 15;
+      else if (lang === 'en-au' || lang === 'en-ca') score += 12;
+
+      // Penalize robotic/compact local synthesizers
+      if (name.includes('espeak') || name.includes('festival') || name.includes('compact') || name.includes('eloquence') || name.includes('novelty')) score -= 60;
+      if (v.localService && !name.includes('enhanced') && !name.includes('premium') && !name.includes('samantha') && !name.includes('daniel')) score -= 10;
+      return score;
+    }
+
+    function getRankedEnglishVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices
+        .map(v => ({ voice: v, score: scoreEnglishVoice(v) }))
+        .filter(item => item.score >= 0)
+        .sort((a, b) => b.score - a.score)
+        .map(item => item.voice);
+    }
+
+    function pickBestEnglishVoice() {
+      const ranked = getRankedEnglishVoices();
+      if (!ranked.length) return null;
+      const pref = state.tts && state.tts.voiceName;
+      if (pref && pref !== 'AUTO') {
+        const matched = ranked.find(v => v.name === pref);
+        if (matched) return matched;
+      }
+      return ranked[0];
+    }
+
+    function populateSpeakingVoiceUI() {
+      const sel = document.getElementById('speakingVoiceSelect');
+      const notice = document.getElementById('ttsVoiceNotice');
+      if (!sel) return;
+
+      const ranked = getRankedEnglishVoices();
+      const currentPref = (state.tts && state.tts.voiceName) || 'AUTO';
+
+      const opts = [`<option value="AUTO">自动优选（推荐自然音色）</option>`];
+      for (const v of ranked.slice(0, 30)) {
+        const tag = /natural|neural|online|enhanced|premium/i.test(v.name) ? ' · 推荐' : '';
+        const cleanName = v.name.replace(/^Microsoft\s+/i, '').replace(/\s*-\s*English.*$/i, '');
+        opts.push(`<option value="${v.name.replace(/"/g, '&quot;')}">${cleanName} (${v.lang})${tag}</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      sel.value = [...sel.options].some(o => o.value === currentPref) ? currentPref : 'AUTO';
+
+      if (notice) {
+        if (!ranked.length) {
+          notice.textContent = '当前环境未检测到英文语音包，建议使用 Chrome / Edge 打开';
+        } else {
+          const picked = pickBestEnglishVoice();
+          const isNatural = picked && /natural|neural|online|enhanced|premium|google|samantha|daniel|aria|jenny|sonia|libby/i.test(picked.name);
+          notice.textContent = isNatural
+            ? `当前音色：${picked.name.replace(/^Microsoft\s+/i, '')}`
+            : `当前为系统基础音色，Edge/Chrome 效果更自然`;
+        }
+      }
+    }
+
+    function normalizeSpeechText(text) {
+      return String(text || '')
+        .replace(/—/g, ', ')
+        .replace(/–/g, ', ')
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([,.;:?!])\s*/g, '$1 ')
+        .trim();
+    }
+
+    function splitIntoSentences(text) {
+      const cleaned = normalizeSpeechText(text);
+      if (!cleaned) return [];
+      const parts = cleaned.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      return (parts || [cleaned]).map(s => s.trim()).filter(Boolean);
+    }
+
+    function resetSpeakingBtnUI() {
+      if (ttsState.activeBtnId) {
+        const btn = document.getElementById(ttsState.activeBtnId);
+        if (btn && ttsState.defaultLabel) btn.textContent = ttsState.defaultLabel;
+      }
+      ttsState.activeBtnId = null;
+      ttsState.defaultLabel = '';
+    }
+
+    function stopSpeaking() {
+      ttsState.token++;
+      ttsState.queue = [];
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      resetSpeakingBtnUI();
+    }
+
+    function speakText(text, options = {}) {
+      if (!('speechSynthesis' in window)) return showToast('当前浏览器不支持语音合成');
+      stopSpeaking();
+
+      const sentences = splitIntoSentences(text);
+      if (!sentences.length) return;
+
+      const myToken = ++ttsState.token;
+      const voice = pickBestEnglishVoice();
+      const rate = options.rate || (state.tts && state.tts.rate) || 0.92;
+
+      if (options.btnId) {
+        ttsState.activeBtnId = options.btnId;
+        ttsState.defaultLabel = options.defaultLabel || '🔊 朗读';
+        const btn = document.getElementById(options.btnId);
+        if (btn) btn.textContent = '⏹ 停止朗读';
+      }
+
+      let idx = 0;
+      function speakNext() {
+        if (myToken !== ttsState.token) return;
+        if (idx >= sentences.length) {
+          resetSpeakingBtnUI();
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(sentences[idx++]);
+        if (voice) {
+          u.voice = voice;
+          u.lang = voice.lang;
+        } else {
+          u.lang = 'en-GB';
+        }
+        u.rate = rate;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+        u.onend = () => {
+          if (myToken !== ttsState.token) return;
+          setTimeout(speakNext, 140);
+        };
+        u.onerror = () => {
+          if (myToken !== ttsState.token) return;
+          resetSpeakingBtnUI();
+        };
+        window.speechSynthesis.speak(u);
+      }
+      speakNext();
+    }
+
+    function toggleSpeak(text, btnId, defaultLabel) {
+      if (ttsState.activeBtnId === btnId) {
+        stopSpeaking();
+        return;
+      }
+      speakText(text, { btnId, defaultLabel });
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        populateSpeakingVoiceUI();
+      });
+    }
+
+    document.getElementById('fcSpeakBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentCard) speakText(currentCard.front);
+    });
+
+    document.querySelectorAll('.srs-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!currentCard) return;
+        const rate = Number(btn.dataset.rate);
+        const delays = [60 * 1000, 86400 * 1000, 3 * 86400 * 1000, 7 * 86400 * 1000];
+        currentCard.nextDue = Date.now() + delays[rate];
+        currentCard.interval = rate;
+        state.stats.cardsReviewed++;
+        saveState();
+        updatePomoUI();
+        renderFlashcards();
+      });
+    });
+
+    document.getElementById('resetDueBtn').addEventListener('click', () => {
+      state.flashcards.forEach(c => { if (activeDeck === 'ALL' || c.deck === activeDeck) c.nextDue = 0; });
+      saveState();
+      renderFlashcards();
+      showToast('已重置本卡组待复习队列');
+    });
+
+    document.getElementById('toggleAddCardBtn').addEventListener('click', () => {
+      document.getElementById('addCardForm').classList.toggle('hidden');
+    });
+    document.getElementById('cancelNewCardBtn').addEventListener('click', () => {
+      document.getElementById('addCardForm').classList.add('hidden');
+    });
+    document.getElementById('saveNewCardBtn').addEventListener('click', () => {
+      const front = document.getElementById('newCardFront').value.trim();
+      const back = document.getElementById('newCardBack').value.trim();
+      if (!front || !back) return showToast('请填写正面英文与背面释义');
+      addFlashcard(
+        document.getElementById('newCardDeck').value,
+        front,
+        back,
+        document.getElementById('newCardPhonetic').value.trim(),
+        document.getElementById('newCardExample').value.trim()
+      );
+      ['newCardFront', 'newCardBack', 'newCardPhonetic', 'newCardExample'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('addCardForm').classList.add('hidden');
+    });
+
+    // Spacebar shortcut to flip flashcard when in flashcards view
+    window.addEventListener('keydown', (e) => {
+      if (state.activeNav === 'flashcards' && e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        document.getElementById('flashcardInner').classList.toggle('is-flipped');
+      }
+    });
+
+    // =========================================================================
+    // 11. VIEW 5: MARKDOWN NOTES & MIND MAP + LOCAL FILE SYNC
+    // =========================================================================
+    function setNotesMode(mode) {
+      document.getElementById('notesModeMarkdown').classList.toggle('hidden', mode !== 'markdown');
+      document.getElementById('notesModeMindmap').classList.toggle('hidden', mode !== 'mindmap');
+      document.querySelectorAll('.notes-mode-btn').forEach(b => {
+        const active = b.dataset.notesMode === mode;
+        b.style.background = active ? 'var(--primary)' : 'color-mix(in srgb, var(--card) 82%, transparent)';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        b.style.border = '1px solid var(--border)';
+      });
+      if (mode === 'mindmap') renderMindmap();
+    }
+    document.querySelectorAll('.notes-mode-btn').forEach(b => b.addEventListener('click', () => setNotesMode(b.dataset.notesMode)));
+
+    function simpleMarkdownToHtml(md) {
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const lines = esc(md).split('\n');
+      let html = '';
+      let inList = false;
+      for (let line of lines) {
+        line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
+        if (line.startsWith('### ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h3>${line.slice(4)}</h3>`; }
+        else if (line.startsWith('## ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h2>${line.slice(3)}</h2>`; }
+        else if (line.startsWith('# ')) { if (inList) { html += '</ul>'; inList = false; } html += `<h1>${line.slice(2)}</h1>`; }
+        else if (line.startsWith('&gt; ')) { if (inList) { html += '</ul>'; inList = false; } html += `<blockquote>${line.slice(5)}</blockquote>`; }
+        else if (/^[-*] /.test(line)) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${line.slice(2)}</li>`; }
+        else { if (inList) { html += '</ul>'; inList = false; } if (line.trim()) html += `<p>${line}</p>`; }
+      }
+      if (inList) html += '</ul>';
+      return html || '<p class="text-[var(--muted-foreground)]">右侧实时预览 Markdown 内容...</p>';
+    }
+
+    function renderNotes() {
+      const folderFilter = document.getElementById('noteFolderFilter').value;
+      const list = state.notes.filter(n => folderFilter === 'ALL' || n.folder === folderFilter);
+      if (!list.some(n => n.id === state.activeNoteId) && list.length) state.activeNoteId = list[0].id;
+
+      document.getElementById('notesList').innerHTML = list.map(n => `
+        <button data-nid="${n.id}" class="w-full text-left p-2.5 rounded-xl text-xs cursor-pointer ${n.id === state.activeNoteId ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'glass-subtle hover:bg-[var(--secondary)]'}">
+          <div class="font-semibold truncate">${n.title || '无标题笔记'}</div>
+          <div class="opacity-75 truncate mt-0.5">${n.folder}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-nid]').forEach(b => b.addEventListener('click', () => { state.activeNoteId = b.dataset.nid; renderNotes(); }));
+
+      const cur = state.notes.find(n => n.id === state.activeNoteId);
+      document.getElementById('noteTitleInput').value = cur ? cur.title : '';
+      document.getElementById('noteFolderSelect').value = cur ? cur.folder : '01-雅思 IELTS';
+      document.getElementById('noteContentInput').value = cur ? cur.content : '';
+      document.getElementById('notePreviewBox').innerHTML = simpleMarkdownToHtml(cur ? cur.content : '');
+    }
+
+    document.getElementById('noteFolderFilter').addEventListener('change', renderNotes);
+    document.getElementById('newNoteBtn').addEventListener('click', () => {
+      const folder = document.getElementById('noteFolderFilter').value;
+      const id = 'n_' + Date.now();
+      state.notes.unshift({
+        id,
+        folder: folder === 'ALL' ? '01-雅思 IELTS' : folder,
+        title: '新建学习笔记',
+        content: '# 新建笔记\n\n- 核心要点：'
+      });
+      state.activeNoteId = id;
+      saveState();
+      renderNotes();
+    });
+
+    async function writeNoteToLocalDir(note) {
+      if (!dirHandle || !note) return;
+      try {
+        const sub = await dirHandle.getDirectoryHandle(note.folder, { create: true });
+        const safeName = (note.title || note.id).replace(/[\\/:*?"<>|]/g, '_') + '.md';
+        const fh = await sub.getFileHandle(safeName, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(note.content);
+        await writable.close();
+      } catch {}
+    }
+
+    ['noteTitleInput', 'noteFolderSelect', 'noteContentInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const cur = state.notes.find(n => n.id === state.activeNoteId);
+        if (!cur) return;
+        cur.title = document.getElementById('noteTitleInput').value;
+        cur.folder = document.getElementById('noteFolderSelect').value;
+        cur.content = document.getElementById('noteContentInput').value;
+        document.getElementById('notePreviewBox').innerHTML = simpleMarkdownToHtml(cur.content);
+        saveState();
+        writeNoteToLocalDir(cur);
+      });
+    });
+
+    document.getElementById('deleteNoteBtn').addEventListener('click', () => {
+      if (state.notes.length <= 1) return showToast('至少保留一篇笔记');
+      state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
+      state.activeNoteId = state.notes[0].id;
+      saveState();
+      renderNotes();
+      showToast('已删除当前笔记');
+    });
+
+    document.getElementById('exportCurrentMdBtn').addEventListener('click', () => {
+      const cur = state.notes.find(n => n.id === state.activeNoteId);
+      if (!cur) return;
+      downloadFile(`${cur.title || 'note'}.md`, cur.content, 'text/markdown');
+      showToast('已导出 Markdown 文件');
+    });
+
+    document.getElementById('syncLocalDirBtn').addEventListener('click', async () => {
+      if (!window.showDirectoryPicker) {
+        return showToast('当前环境限制原生文件夹权限，请使用下方「导出 .md / 全量 JSON」');
+      }
+      try {
+        dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        for (const n of state.notes) await writeNoteToLocalDir(n);
+        showToast('已绑定本地文件夹，后续编辑将自动写入磁盘！');
+      } catch {
+        showToast('已取消绑定本地文件夹');
+      }
+    });
+
+    // Mind Map Engine
+    let selectedMmNodeId = 'root';
+    function findNodeAndParent(node, id, parent = null) {
+      if (node.id === id) return { node, parent };
+      for (const ch of node.children || []) {
+        const res = findNodeAndParent(ch, id, node);
+        if (res) return res;
+      }
+      return null;
+    }
+
+    function countLeaves(node) {
+      if (!node.children || !node.children.length) return 1;
+      return node.children.reduce((acc, c) => acc + countLeaves(c), 0);
+    }
+
+    function getMaxDepth(node, d = 0) {
+      if (!node.children || !node.children.length) return d;
+      return Math.max(...node.children.map(c => getMaxDepth(c, d + 1)));
+    }
+
+    function renderMindmap() {
+      const svg = document.getElementById('mindmapSvg');
+      const root = state.mindmaps[state.activeMindmapKey];
+      const totalLeaves = Math.max(1, countLeaves(root));
+      const maxDepth = getMaxDepth(root);
+      const width = Math.max(820, (maxDepth + 1) * 220 + 40);
+      const height = Math.max(420, totalLeaves * 48 + 40);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.style.height = height + 'px';
+      svg.style.minWidth = Math.min(width, 960) + 'px';
+
+      let edgesHtml = '';
+      let nodesHtml = '';
+
+      function layout(node, depth, yStart, yEnd) {
+        const x = 40 + depth * 220;
+        const y = (yStart + yEnd) / 2;
+        const kids = node.children || [];
+        let curY = yStart;
+        const nodeLeaves = countLeaves(node);
+
+        for (const ch of kids) {
+          const chLeaves = countLeaves(ch);
+          const span = (yEnd - yStart) * (chLeaves / nodeLeaves);
+          const chY = curY + span / 2;
+          const chX = 40 + (depth + 1) * 220;
+          const mx = (x + 152 + chX) / 2;
+          edgesHtml += `<path d="M ${x + 152} ${y} C ${mx} ${y}, ${mx} ${chY}, ${chX} ${chY}" fill="none" stroke="var(--border)" stroke-width="2" />`;
+          layout(ch, depth + 1, curY, curY + span);
+          curY += span;
+        }
+
+        const isSel = node.id === selectedMmNodeId;
+        const fill = isSel ? 'var(--primary)' : 'var(--card)';
+        const stroke = isSel ? 'var(--primary)' : 'var(--border)';
+        const textFill = isSel ? 'var(--primary-foreground)' : 'var(--foreground)';
+        const label = node.label.length > 16 ? node.label.slice(0, 15) + '…' : node.label;
+
+        nodesHtml += `
+          <g data-mm-id="${node.id}" style="cursor:pointer;">
+            <rect x="${x}" y="${y - 17}" width="152" height="34" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+            <text x="${x + 76}" y="${y + 4}" text-anchor="middle" fill="${textFill}" font-size="12" font-weight="${depth === 0 ? '700' : '500'}">${label.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
+          </g>
+        `;
+      }
+
+      layout(root, 0, 20, height - 20);
+      svg.innerHTML = edgesHtml + nodesHtml;
+      const selFound = findNodeAndParent(root, selectedMmNodeId);
+      if (selFound) {
+        document.getElementById('mmNodeTextInput').placeholder = `当前选中: ${selFound.node.label}`;
+      }
+      svg.querySelectorAll('[data-mm-id]').forEach(g => {
+        g.addEventListener('click', () => {
+          selectedMmNodeId = g.dataset.mmId;
+          const found = findNodeAndParent(root, selectedMmNodeId);
+          if (found) document.getElementById('mmNodeTextInput').value = found.node.label;
+          renderMindmap();
+        });
+      });
+    }
+
+    document.getElementById('mindmapTemplateSelect').addEventListener('change', (e) => {
+      state.activeMindmapKey = e.target.value;
+      selectedMmNodeId = 'root';
+      document.getElementById('mmNodeTextInput').value = '';
+      saveState();
+      renderMindmap();
+    });
+    document.getElementById('mmAddChildBtn').addEventListener('click', () => {
+      const inputEl = document.getElementById('mmNodeTextInput');
+      const root = state.mindmaps[state.activeMindmapKey];
+      const found = findNodeAndParent(root, selectedMmNodeId);
+      if (!found) return;
+      const raw = inputEl.value.trim();
+      const text = (raw && raw !== found.node.label) ? raw : '新知识点';
+      const nid = 'mm_' + Date.now();
+      found.node.children.push({ id: nid, label: text, children: [] });
+      selectedMmNodeId = nid;
+      inputEl.value = '';
+      saveState();
+      renderMindmap();
+      showToast(`已添加节点「${text}」`);
+    });
+    document.getElementById('mmRenameBtn').addEventListener('click', () => {
+      const inputEl = document.getElementById('mmNodeTextInput');
+      const text = inputEl.value.trim();
+      if (!text) return showToast('请先在输入框填写新的节点名称');
+      const root = state.mindmaps[state.activeMindmapKey];
+      const found = findNodeAndParent(root, selectedMmNodeId);
+      if (!found) return;
+      found.node.label = text;
+      saveState();
+      renderMindmap();
+      showToast('节点名称已更新');
+    });
+    document.getElementById('mmDeleteBtn').addEventListener('click', () => {
+      if (selectedMmNodeId === 'root') return showToast('根节点不能删除');
+      const root = state.mindmaps[state.activeMindmapKey];
+      const found = findNodeAndParent(root, selectedMmNodeId);
+      if (found && found.parent) {
+        found.parent.children = found.parent.children.filter(c => c.id !== selectedMmNodeId);
+        selectedMmNodeId = 'root';
+        saveState();
+        renderMindmap();
+      }
+    });
+    document.getElementById('mmExportSvgBtn').addEventListener('click', () => {
+      const svgEl = document.getElementById('mindmapSvg');
+      downloadFile(`mindmap-${state.activeMindmapKey}.svg`, svgEl.outerHTML, 'image/svg+xml');
+      showToast('已导出 SVG 思维导图');
+    });
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    function initAllViews() {
+      document.getElementById('bandL').value = state.bands.L;
+      document.getElementById('bandR').value = state.bands.R;
+      document.getElementById('bandW').value = state.bands.W;
+      document.getElementById('bandS').value = state.bands.S;
+      calcIeltsOverall();
+
+      document.getElementById('writingTaskType').value = state.writingDraft.type || 'task2_opinion';
+      document.getElementById('writingPromptTitle').value = state.writingDraft.title || '';
+      document.getElementById('writingTextarea').value = state.writingDraft.content || '';
+      renderWritingScaffold();
+      updateWritingCount();
+
+      renderIeltsTasks();
+      renderParaphrases();
+      renderSpeaking();
+      setIeltsTab('tasks');
+
+      renderMncGlossary();
+      renderMncTemplates();
+      renderStarWorkspace();
+      setMncTab('glossary');
+
+      renderHrmPillars();
+      renderHrmTheoriesAndCases();
+      setHrmTab('pillars');
+
+      renderFlashcards();
+      renderNotes();
+      setNotesMode('markdown');
+      document.getElementById('mindmapTemplateSelect').value = state.activeMindmapKey || 'hrm';
+
+      renderPlugins();
+      updatePomoUI();
+      switchNav(state.activeNav || 'ielts');
+    }
+
+    function ensureStandaloneThemeTokens() {
+      const rootStyle = getComputedStyle(document.documentElement);
+      if (rootStyle.getPropertyValue('--background').trim()) return;
+      const standaloneTokens = {
+        '--background': '#0f1720',
+        '--content': '#16212e',
+        '--card': '#16212e',
+        '--sidebar': '#111a24',
+        '--card-border': 'rgba(148, 163, 184, 0.22)',
+        '--border': 'rgba(148, 163, 184, 0.22)',
+        '--foreground': '#f1f5f9',
+        '--muted-foreground': '#94a3b8',
+        '--placeholder': '#64748b',
+        '--primary': '#38bdf8',
+        '--primary-foreground': '#082f49',
+        '--secondary': 'rgba(148, 163, 184, 0.16)',
+        '--secondary-foreground': '#e2e8f0',
+        '--accent': '#2dd4bf',
+        '--success': '#34d399',
+        '--warning': '#fbbf24',
+        '--error': '#f87171'
+      };
+      for (const [k, v] of Object.entries(standaloneTokens)) {
+        document.documentElement.style.setProperty(k, v);
+      }
+    }
+
+    ensureStandaloneThemeTokens();
+    initAllViews();
+  </script>
+</body>
+</html>
