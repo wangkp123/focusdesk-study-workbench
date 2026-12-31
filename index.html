@@ -456,8 +456,13 @@
               <div class="text-sm font-semibold mt-0.5 truncate">
                 距离目标日期还有 <span id="daysLeftText" class="text-[var(--primary)] font-mono">--</span> 天
               </div>
+              <div id="examTargetHint" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate"></div>
             </div>
-            <input id="examDateInput" type="date" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+            <div class="flex flex-col items-end gap-0.5 shrink-0">
+              <span class="text-[10px] text-[var(--muted-foreground)]">冲刺起点</span>
+              <input id="examDateInput" type="date" title="雅思首考冲刺开始日期（默认今天，20 天冲刺周期）"
+                     class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
           </div>
 
           <div id="pluginSpeakingCard" class="glass-panel rounded-2xl px-4 py-3 space-y-2">
@@ -992,10 +997,18 @@
       return `${y}-${m}-${d}`;
     }
 
+    function addDaysToDateStr(dateStr, days) {
+      if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
     const DEFAULT_DATA = {
       activeNav: 'ielts',
       scenery: 'rainy',
       examDate: getTodayDateStr(),
+      examSprintDays: 20,
       examDateCustomized: false,
       plugins: { countdown: true, speakingReminder: true, quote: true },
       speakingReminder: {
@@ -1405,11 +1418,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
-        const useTodayExamDate = !parsed.examDate || (!parsed.examDateCustomized && parsed.examDate === '2027-01-20');
+        const needsSprintMigration = parsed.examSprintDays == null;
+        const useTodayExamDate = needsSprintMigration || !parsed.examDate || (!parsed.examDateCustomized && parsed.examDate === '2027-01-20');
         return {
           ...structuredClone(DEFAULT_DATA),
           ...parsed,
           examDate: useTodayExamDate ? getTodayDateStr() : parsed.examDate,
+          examSprintDays: Math.max(1, Number(parsed.examSprintDays) || 20),
           examDateCustomized: useTodayExamDate ? false : !!parsed.examDateCustomized,
           plugins: { ...DEFAULT_DATA.plugins, ...(parsed.plugins || {}) },
           speakingReminder: {
@@ -3651,16 +3666,21 @@
       qCard.classList.toggle('hidden', !showQ);
       strip.classList.toggle('hidden', !showC && !showS && !showQ);
 
-      document.getElementById('examDateInput').value = state.examDate;
+      const sprintStart = state.examDate || getTodayDateStr();
+      const sprintDays = Math.max(1, Number(state.examSprintDays) || 20);
+      const targetDateStr = addDaysToDateStr(sprintStart, sprintDays);
+      document.getElementById('examDateInput').value = sprintStart;
       let diff = NaN;
-      if (typeof state.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(state.examDate)) {
-        const [ey, em, ed] = state.examDate.split('-').map(Number);
+      if (targetDateStr) {
+        const [ey, em, ed] = targetDateStr.split('-').map(Number);
         const targetDay = new Date(ey, em - 1, ed);
         const todayDay = new Date();
         todayDay.setHours(0, 0, 0, 0);
         diff = Math.round((targetDay - todayDay) / 86400000);
       }
       document.getElementById('daysLeftText').textContent = Number.isFinite(diff) ? Math.max(0, diff) : '--';
+      const hintEl = document.getElementById('examTargetHint');
+      if (hintEl) hintEl.textContent = targetDateStr ? `目标日：${targetDateStr}（${sprintDays} 天冲刺）` : '';
 
       const q = DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length];
       document.getElementById('dailyQuoteEn').textContent = q.en;
