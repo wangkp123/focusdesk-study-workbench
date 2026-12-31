@@ -280,90 +280,95 @@
 
         <!-- ==================== VIEW 1: IELTS ==================== -->
         <section id="view-ielts" class="view-section space-y-5">
-          <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2">
+          <div class="glass-panel rounded-2xl p-4 md:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-lg font-bold">英语雅思 IELTS 备考中心</h2>
-                <span class="px-2 py-0.5 rounded-full text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">第一优先级</span>
+                <span class="px-2 py-0.5 rounded-full text-xs bg-[var(--primary)] text-[var(--primary-foreground)]">第一优先级 · 目标 6.5</span>
+                <span class="px-2 py-0.5 rounded-full text-xs border border-[var(--border)] text-[var(--muted-foreground)]">已同步云盘 16批/32讲</span>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-1">
-                听说读写分项打卡 · 高分同义替换矩阵 · 口语 Part 1-3 思路库 · 大小作文实时练笔
+              <p class="text-xs text-[var(--muted-foreground)]">
+                基于你的 Google Drive「英语雅思」全部资料重构 · 按听力 / 阅读 / 写作 / 口语四科分类 + 30天复习打卡 + 93个核心词一键入闪卡
               </p>
             </div>
             <!-- Band Score Calculator -->
-            <div class="glass-subtle rounded-xl px-3.5 py-2.5 flex items-center gap-3 flex-wrap">
-              <div class="text-xs text-[var(--muted-foreground)]">目标/模考总分</div>
+            <div class="glass-subtle rounded-xl px-3.5 py-2.5 flex items-center gap-3 flex-wrap shrink-0">
+              <div class="text-xs text-[var(--muted-foreground)]">目标/模考</div>
               <div class="flex items-center gap-1.5 text-xs">
-                <label>L<input id="bandL" type="number" min="4" max="9" step="0.5" value="7.0" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
-                <label>R<input id="bandR" type="number" min="4" max="9" step="0.5" value="7.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
-                <label>W<input id="bandW" type="number" min="4" max="9" step="0.5" value="6.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
-                <label>S<input id="bandS" type="number" min="4" max="9" step="0.5" value="6.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>L<input id="bandL" type="number" min="4" max="9" step="0.5" value="6.5" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>R<input id="bandR" type="number" min="4" max="9" step="0.5" value="7.0" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>W<input id="bandW" type="number" min="4" max="9" step="0.5" value="6.0" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
+                <label>S<input id="bandS" type="number" min="4" max="9" step="0.5" value="6.0" class="w-12 ml-1 px-1 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-center" /></label>
               </div>
-              <div class="text-sm font-bold text-[var(--primary)] font-mono">Overall <span id="bandOverall">7.0</span></div>
+              <div class="text-sm font-bold text-[var(--primary)] font-mono">Overall <span id="bandOverall">6.5</span></div>
             </div>
           </div>
 
-          <!-- IELTS Sub-tabs -->
+          <!-- IELTS 4-Skill + 30-Day Plan Sub-tabs -->
           <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
-            <button data-ielts-tab="tasks" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">📋 听说读写任务</button>
-            <button data-ielts-tab="paraphrase" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🔄 高分同义替换</button>
-            <button data-ielts-tab="speaking" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🎙️ 口语话题卡</button>
-            <button data-ielts-tab="writing" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">✍️ 写作工作区</button>
+            <button data-ielts-tab="overview" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">📅 30天计划 & 总览</button>
+            <button data-ielts-tab="listening" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🎧 听力 Listening</button>
+            <button data-ielts-tab="reading" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">📖 阅读 Reading</button>
+            <button data-ielts-tab="writing" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">✍️ 写作 Writing</button>
+            <button data-ielts-tab="speaking" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">🎙️ 口语 Speaking</button>
           </div>
 
-          <!-- IELTS Tab 1: Tasks -->
-          <div id="ielts-tab-tasks" class="ielts-panel grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <!-- IELTS Tab 1: Overview & 30-Day Plan -->
+          <div id="ielts-tab-overview" class="ielts-panel space-y-4"></div>
 
-          <!-- IELTS Tab 2: Paraphrasing -->
-          <div id="ielts-tab-paraphrase" class="ielts-panel hidden space-y-3">
-            <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex gap-1.5 flex-wrap" id="paraTopicFilters"></div>
-              <input id="paraSearchInput" type="search" placeholder="搜索基础词或高分替换词..."
-                     class="px-3 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)] w-full sm:w-60" />
-            </div>
-            <div id="paraGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </div>
+          <!-- IELTS Tab 2: Listening -->
+          <div id="ielts-tab-listening" class="ielts-panel hidden space-y-4"></div>
 
-          <!-- IELTS Tab 3: Speaking -->
-          <div id="ielts-tab-speaking" class="ielts-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="glass-panel rounded-2xl p-3 space-y-2 lg:col-span-1" id="speakingList"></div>
-            <div class="glass-panel rounded-2xl p-4 md:p-5 lg:col-span-2 space-y-4" id="speakingDetail"></div>
-          </div>
+          <!-- IELTS Tab 3: Reading -->
+          <div id="ielts-tab-reading" class="ielts-panel hidden space-y-4"></div>
 
-          <!-- IELTS Tab 4: Writing -->
-          <div id="ielts-tab-writing" class="ielts-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-1">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-semibold">高分结构骨架</h3>
-                <select id="writingTaskType" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]">
-                  <option value="task2_opinion">Task 2 · 观点同意与否</option>
-                  <option value="task2_discuss">Task 2 · 双边讨论</option>
-                  <option value="task2_problem">Task 2 · 原因与解决方案</option>
-                  <option value="task1_trend">Task 1 · 动态趋势图</option>
-                </select>
+          <!-- IELTS Tab 4: Writing (Task 1 cheatsheet + Task 2 + Editor) -->
+          <div id="ielts-tab-writing" class="ielts-panel hidden space-y-4">
+            <div id="ieltsWritingGuideBox" class="space-y-4"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-semibold">结构骨架速查</h3>
+                  <select id="writingTaskType" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]">
+                    <option value="task2_opinion">Task 2 · 观点/圣诞树结构</option>
+                    <option value="task2_discuss">Task 2 · 双边讨论</option>
+                    <option value="task2_problem">Task 2 · 报告类 PRS 追因求解</option>
+                    <option value="task1_trend">Task 1 · 动态图趋势</option>
+                    <option value="task1_static">Task 1 · 静态图极值对比</option>
+                  </select>
+                </div>
+                <div id="writingScaffoldBox" class="space-y-2 text-xs"></div>
               </div>
-              <div id="writingScaffoldBox" class="space-y-2 text-xs"></div>
-            </div>
 
-            <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <input id="writingPromptTitle" type="text" placeholder="输入练习题目（例如：Some people think remote work...）"
-                       class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
-                <div class="flex items-center gap-2 text-xs">
-                  <span id="wordCountBadge" class="px-2.5 py-1 rounded-lg glass-subtle font-mono">0 words</span>
-                  <button id="saveWritingToNoteBtn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
-                    存为雅思笔记
-                  </button>
+              <div class="glass-panel rounded-2xl p-4 space-y-3 lg:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <input id="writingPromptTitle" type="text" placeholder="输入练习题目（例如：Some people think remote work...）"
+                         class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]" />
+                  <div class="flex items-center gap-2 text-xs">
+                    <span id="wordCountBadge" class="px-2.5 py-1 rounded-lg glass-subtle font-mono">0 words</span>
+                    <button id="saveWritingToNoteBtn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                      存为雅思笔记
+                    </button>
+                  </div>
+                </div>
+                <textarea id="writingTextarea" rows="10"
+                          placeholder="在这里开始英文写作练习（系统会自动统计词数并实时保存草稿到本地）..."
+                          class="w-full p-3.5 rounded-xl text-sm bg-[var(--card)] border border-[var(--border)] focus:outline-none leading-relaxed"></textarea>
+                <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                  <span>Task 1 至少 150 词 / 20 分钟 · Task 2 至少 250 词 / 40 分钟</span>
+                  <span id="writingTargetStatus">继续输入以达到目标字数</span>
                 </div>
               </div>
-              <textarea id="writingTextarea" rows="12"
-                        placeholder="在这里开始英文写作练习（系统会自动统计词数并实时保存草稿到本地）..."
-                        class="w-full p-3.5 rounded-xl text-sm bg-[var(--card)] border border-[var(--border)] focus:outline-none leading-relaxed"></textarea>
-              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-                <span>Task 1 建议 ≥ 150 词 · Task 2 建议 ≥ 250 词</span>
-                <span id="writingTargetStatus">继续输入以达到目标字数</span>
-              </div>
             </div>
+          </div>
+
+          <!-- IELTS Tab 5: Speaking -->
+          <div id="ielts-tab-speaking" class="ielts-panel hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="glass-panel rounded-2xl p-3 space-y-2 lg:col-span-1 max-h-[540px] overflow-y-auto" id="speakingList"></div>
+              <div class="glass-panel rounded-2xl p-4 md:p-5 lg:col-span-2 space-y-4" id="speakingDetail"></div>
+            </div>
+            <div id="ieltsSpeakingExtras" class="space-y-4"></div>
           </div>
         </section>
 
@@ -729,11 +734,13 @@
     const DEFAULT_DATA = {
       activeNav: 'ielts',
       scenery: 'rainy',
-      examDate: '2027-03-20',
+      examDate: '2027-01-20',
       plugins: { countdown: true, quote: true },
       tts: { voiceName: 'AUTO', rate: 0.92 },
       stats: { focusMins: 0, cardsReviewed: 0 },
-      bands: { L: 7.0, R: 7.5, W: 6.5, S: 6.5 },
+      bands: { L: 6.5, R: 7.0, W: 6.0, S: 6.0 },
+      planChecks: {},
+      errorLog: [],
       ieltsTasks: [
         { id: 't1', skill: 'Listening 听力', title: '精听 Cambridge 18 Section 3（学术讨论同义替换）', done: false },
         { id: 't2', skill: 'Listening 听力', title: '梳理地图题方位词与高频拼写易错词', done: true },
@@ -851,51 +858,197 @@
       { topic: '趋势与变化', basic: 'increase fast', advanced: 'surge / skyrocket / witness a sharp rise', example: 'Demand for hybrid work policies has witnessed a sharp rise since 2020.' }
     ];
 
+    const PLAN_30_DAYS = [
+      { day: 1, week: 1, date: '12-04 周五', task: '摸底：听力 + 阅读各 1 套限时', ref: '第1批 · 第1讲（考试形式/计分）', target: '知道四项里最弱的是哪一项' },
+      { day: 2, week: 1, date: '12-05 周六', task: '阅读 · 判断题方法复盘', ref: '第1批 · 第2讲；第11批 · 第21-22讲', target: '能说清 TRUE / FALSE / NOT GIVEN 判别点' },
+      { day: 3, week: 1, date: '12-06 周日', task: '阅读 · 判断题三标准 + 错题复盘', ref: '第13批 · 第25讲（判断标准总表）', target: '错题本有 3 条以上可复用判题经验' },
+      { day: 4, week: 1, date: '12-07 周一', task: '阅读 · 摘要 / 填空题', ref: '第11批 · 第21讲；第7批 · 第14讲', target: '字数限制不出错' },
+      { day: 5, week: 1, date: '12-08 周二', task: '听力 · 填表题（数字/地址/钱）', ref: '第3批 · 第5-6讲；第6批 · 第11-12讲', target: '拼写错误 ≤ 1 个' },
+      { day: 6, week: 1, date: '12-09 周三', task: '阅读 · 单选题（排干扰项）', ref: '第13批 · 第25讲（Lesson 4）', target: '能说出每道干扰项为什么错' },
+      { day: 7, week: 1, date: '12-10 周四', task: '听力 · 地图题（定方向/定答案）', ref: '第10批 · 第19-20讲', target: '定方向一步不出错' },
+      { day: 8, week: 2, date: '12-11 周五', task: '听力 · 选择题 + 同义转 5 大思路', ref: '第15批 · 第29讲', target: '能圈出 3 处以上同义转' },
+      { day: 9, week: 2, date: '12-12 周六', task: '听力 · 配对题（选项考点）', ref: '第15批 · 第30讲', target: '配对题正确率 ≥ 一半' },
+      { day: 10, week: 2, date: '12-13 周日', task: '听力 + 阅读限时模拟（第 1 次）', ref: '错题本 + 总目录缺口总汇', target: '形成错题清单，标出下周补什么' },
+      { day: 11, week: 2, date: '12-14 周一', task: '听力 · 完成句子（Part 4 听写+听译）', ref: '第15批 · 第30讲', target: '名词拼写全对' },
+      { day: 12, week: 2, date: '12-15 周二', task: '口语 · Part 1 框架（观点+原因+举例）', ref: '第2批 · 第3-4讲；第5批 · 第9-10讲', target: '录音回听：每题都有原因+例子' },
+      { day: 13, week: 2, date: '12-16 周三', task: '口语 · Part 2 题卡（人物/地点/事件）', ref: '第2批 · 第3-4讲；第9批 · 第17-18讲', target: '2 分钟说满，不中途卡住' },
+      { day: 14, week: 2, date: '12-17 周四', task: '口语 · Part 2 题卡（休闲/科技设备）', ref: '第14批 · 第27-28讲（Unit 12）', target: '每道题卡有 1 个具体例子' },
+      { day: 15, week: 3, date: '12-18 周五', task: '写作 · Task 2 四种类型 + 圣诞树结构', ref: '第4批 · 第7-8讲', target: '四种题型 1 分钟内定结构' },
+      { day: 16, week: 3, date: '12-19 周六', task: '写作 · Task 2 主体段（因果/对比/举例）', ref: '第8批 · 第15-16讲', target: '有主旨句 + 解释 + 例子' },
+      { day: 17, week: 3, date: '12-20 周日', task: '写作 · Task 2 报告类 PRS + 混合类', ref: '第12批 · 第23-24讲', target: '原因段 / 方案段分得清' },
+      { day: 18, week: 3, date: '12-21 周一', task: '写作 · Task 1 总览 + 开头改写（五改一删）', ref: '第12批 · 第24讲；Task 1 速查一页', target: '3 道改写都不抄原题句' },
+      { day: 19, week: 3, date: '12-22 周二', task: '写作 · Task 1 静态图', ref: '第16批 · 第31讲；Task 1 速查一页', target: '概括段不含具体数值' },
+      { day: 20, week: 3, date: '12-23 周三', task: '写作 · Task 1 动态图（趋势三句型）', ref: '第16批 · 第32讲', target: '三句型各写 2 句，时态全对' },
+      { day: 21, week: 3, date: '12-24 周四', task: '写作 · Task 1 动态图（程度词+三大特征点）', ref: '第16批 · 第32讲', target: '细节段含峰谷或交叉点' },
+      { day: 22, week: 3, date: '12-25 周五', task: '写作 · 限时合练（Task 1 20m + Task 2 40m）', ref: 'Task 1 速查一页；第4批 · 第7讲', target: '两篇都在限时内写完' },
+      { day: 23, week: 4, date: '12-26 周六', task: '阅读 · 配对题 + LOH 段落标题', ref: '第13批 · 第26讲', target: '配对题能说出定位句' },
+      { day: 24, week: 4, date: '12-27 周日', task: '听力 + 阅读限时模拟（第 2 次）', ref: '错题本 + Day 10 清单', target: '错题类型比 Day 10 少 1 类' },
+      { day: 25, week: 4, date: '12-28 周一', task: '口语 · Part 3 + 录音复盘', ref: '第9批 · 第17-18讲；第14批 · 第28讲', target: '每题都有正反两面，只改1个高频语法错' },
+      { day: 26, week: 4, date: '12-29 周二', task: '写作 · 重写 Day 22 最弱的一篇', ref: '第8批 · 第16讲（学生反馈）', target: '比初稿多 1 个具体例子' },
+      { day: 27, week: 4, date: '12-30 周三', task: '错题本总复盘 + 词汇过一遍', ref: '错题本 + 雅思词汇表 93 词', target: '每类错误说出 1 条对策' },
+      { day: 28, week: 4, date: '12-31 周四', task: '薄弱项补漏（按 Day 24 模考结果）', ref: '对应批次回放笔记', target: '补上最弱项的 1 个短板' },
+      { day: 29, week: 4, date: '01-01 周五', task: '全真模拟：写作 60m + 口语三部分', ref: 'Task 1 速查一页；第14批', target: '写作写完、口语三部分都答了' },
+      { day: 30, week: 4, date: '01-02 周六', task: '轻量复盘 + 考场清单（不做新题）', ref: 'Task 1 速查一页 + 总目录', target: '背出 Task 1 四段结构与 3 个趋势句型' }
+    ];
+
+    const IELTS_BATCH_INDEX = [
+      { skill: '阅读', teacher: '孟繁飞', batches: '第1批 (1-2讲) / 第7批 (13-14讲) / 第11批 (21-22讲*) / 第13批 (25-26讲)', gap: '第14讲 Q37-40/38-43、第25讲 puffery Q7-13/大坝3-6、第26讲部分配对与LOH未标答案，用剑桥真题核对。' },
+      { skill: '听力', teacher: '张博真', batches: '第3批 (5-6讲) / 第6批 (11-12讲) / 第10批 (19-20讲) / 第15批 (29-30讲)', gap: '第12讲 Q3/Q5、第19讲末段 P33 L2、第29讲 C4T3S2/C7P58T3S2、第30讲酒店题第4题/光晕史/C5T1S4未标答案。' },
+      { skill: '写作', teacher: '孙超', batches: '第4批 (7-8讲) / 第8批 (15-16讲) / 第12批 (23-24讲) / 第16批 (31-32讲) + Task 1速查', gap: '第24讲性别比/billion答案、第31讲句型1独立页、第32讲流程图仅出题面（未展开讲解）。' },
+      { skill: '口语', teacher: 'Mia', batches: '第2批 (3-4讲) / 第5批 (9-10讲) / 第9批 (17-18讲) / 第14批 (27-28讲) + 官方样题', gap: '第27-28讲部分题卡示范答案仅有框架句、未填完整，可结合官方样题与个人经历补写。' }
+    ];
+
+    const IELTS_LISTENING_GUIDE = [
+      { title: '听力总览 & 做题铁律', batch: '第3批 · 第5-6讲', points: ['边听边写，录音只放一遍，提前利用读题时间预判词性与答案区域。', '必考题型：Part 1 填表题 + Part 4 完成句子；重点突破地图、选择、配对。'] },
+      { title: '填表题：数字 / 金额 / 拼写', batch: '第3/6批 · 第5-6/11-12讲', points: ['关注连读与吞音：-teen（十几）vs -ty（几十），如 18/80、1988/1989。', '高频 double letters（double o/r/l/n/m/a/e/f/h）与货币单位（buck/quid/pence）。'] },
+      { title: '地图题：两步走策略', batch: '第10批 · 第19-20讲', points: ['Step 1 定方向（NEWS 方位基准 + 起始点）。', 'Step 2 定答案：抓路线词、路口（junction/roundabout）与形状词。'] },
+      { title: '选择题：同义转 5 大思路', batch: '第15批 · 第29讲', points: ['方法框：听前划关键词 → 听中抓同义转 → 听后核对单复数/时态。', '高频陷阱：否定词删答案（not A not B 选 C；rather than / instead of / lack of）。'] },
+      { title: '配对题 & Part 4 完成句子', batch: '第15批 · 第30讲', points: ['配对题核心：考点全在选项，注意实验问题、酒店设施、期刊推荐类场景。', 'Part 4 必考完成句子：训练听写名词拼写 + 听译抓逻辑连接词（MSG / 光晕史 / C5T1S4）。'] }
+    ];
+
+    const IELTS_LISTENING_VOCAB = [
+      { term: 'suit / suite', meaning: '一套西装 /（酒店）套房 a set of connected rooms', src: '第3批·第5讲' },
+      { term: 'garage / facilities', meaning: '车库、修车处 / 设施（sports facilities）', src: '第3/15批' },
+      { term: 'include / intend', meaning: '包含 / 打算（be intended for 为……开设）', src: '第3批·第5讲' },
+      { term: 'address / postcode / origin', meaning: '地址 / 邮编 / 出生地（填表必考项）', src: '第3/6批' },
+      { term: 'buck / quid / fortnight', meaning: '一美元 / 英镑 / 两周（wait up to a fortnight）', src: '第6/15批' },
+      { term: 'temporary ↔ permanent', meaning: '暂时的 ↔ 永久的（反义转高频）', src: '第15批·第29讲' },
+      { term: 'majority = most / discount = % off', meaning: '大多数 / 折扣（解释型同义转）', src: '第15批·第29讲' },
+      { term: 'insurance - insure / theatre - theatrical', meaning: '同根词性转（听到词根变词性也要识别）', src: '第15批·第29讲' },
+      { term: 'raise public awareness / sponsor', meaning: '提高公众意识 / 赞助（v./n.）', src: '第15批·第29讲' },
+      { term: 'fossil fuel / nutritious / wholesome', meaning: '矿物燃料（gas/coal/oil） / 有营养的 / 有益健康的', src: '第15批·第29讲' },
+      { term: 'rucksack / trek / conference', meaning: '双肩包 / 长途跋涉 / 大会会议', src: '第15批·第29-30讲' },
+      { term: 'identify / identification / identity', meaning: '识别 / 身份证件 / 身份（同根考点）', src: '第15批·第30讲' }
+    ];
+
+    const IELTS_READING_GUIDE = [
+      { title: '判断题 T/F/NG 核心三标准', batch: '第1/11/13批 · 第2/21-22/25讲', points: ['TRUE：原文转述 / 归纳 / 合理结论；利用题文同序快速定位。', 'FALSE：原文存在绝对冲突 / 反义词 / 主体或程度完全不同。', 'NOT GIVEN：无中生有、强行比较或范围扩大但原文未提及。'] },
+      { title: '摘要 / 流程图 / 简答填空', batch: '第7/11批 · 第14/21讲', points: ['严格检查字数限制（NO MORE THAN TWO WORDS AND/OR A NUMBER）。', '先判定空格词性，回原文找同义替换句直接抄原词。'] },
+      { title: '单选题 Multiple Choice', batch: '第13批 · 第25讲', points: ['用出题原则排除干扰项：偷换概念、以偏概全、无中生有。', '注意主旨单选题需看首尾段与全文高频主题词。'] },
+      { title: '配对题 & LOH 段落标题', batch: '第13批 · 第26讲', points: ['覆盖句首句尾、人物理论、段落信息配对与 List of Headings。', 'LOH 技巧：重点抓段首转折后、段尾总结句及高频重复概念（尼罗河/Rising Sun 案例）。'] },
+      { title: '语法长难句拆解', batch: '第7批 · 第13讲', points: ['第一步先剥离修饰成分、找出句子主谓宾主干。', '重点突破：定语后置、定语从句、非谓语作后置定语。'] }
+    ];
+
+    const IELTS_READING_VOCAB = [
+      { term: 'account', meaning: 'v. 考虑；account for = make up（组成/占比）；on account of（由于）', src: '熟词僻义 · 第1讲' },
+      { term: 'charge', meaning: '两义：1. 充电（dead 没电 / recharge） 2. 收费', src: '熟词僻义 · 第1/30讲' },
+      { term: 'curriculum', meaning: '课程（同义：curricula / course / module / lecture / tutorial）', src: '熟词僻义 · 第1讲' },
+      { term: 'institutionalisation', meaning: '体制化（音-形-义记忆示范词）', src: '第1批·第1讲' },
+      { term: 'mot 词根族', meaning: 'mobility（移动性）/ motivation（动力）/ promote（促进）', src: '第7批·第13讲' },
+      { term: 'asbestos / diagnosis / disposal', meaning: '石棉 / 诊断 / 处理清除（环境科普阅读高频）', src: '第7批·第14讲' },
+      { term: 'rudimentary', meaning: 'adj. 初步的、简陋的（Rudimentary air traffic control...）', src: '第13批·第25讲' },
+      { term: 'albatross / wing tip', meaning: '信天翁 / 翼尖（距离与生物特征常出细节题）', src: '第7批·第14讲' }
+    ];
+
+    const IELTS_READING_PASSAGES = [
+      'Marie Curie', '恐怖谷（Uncanny Valley）', '涂鸦篇', '大坝', 'puffery', '蝙蝠回声定位', '信天翁（Albatross）', '石棉（Asbestos）', '尼罗河三角洲 (LOH)', 'Rising Sun 日本教育 (LOH)'
+    ];
+
+    const IELTS_TASK1_CHEATSHEET = [
+      { title: '1. 审题三问 & 4 段无结尾', content: '① 动 or 静？（年份变化=动态；固定或无年份=静态） ② 主语、单位、图例？ ③ 动词时态？（graph=折线图，chart≠graph）。全文固定 4 段：开头(1句) + 概括(1-2句，不写具体数值!) + 细节一(4句) + 细节二(4句)。' },
+      { title: '2. 开头改写：五改一删', content: '删掉 below；替换 show→present / give information about；改国家名（a UK school = a British school，别写 England）；改时间表达；信息具体化。' },
+      { title: '3. 概括段 3 个高频句型', content: '趋势对比：In general, A saw growth over the period, while B saw decline.\n极值对比：It is clear that ... had the highest figure, while ... had the lowest figure.\n差异比较：Overall, ... was higher/lower than ...' },
+      { title: '4. 静态图核心 & 陷阱', content: '句型：slightly/far higher than；A exceeded/surpassed B；ranked first, followed by ... and ...。\n陷阱：Others 27% 不作排序对象！不要把“印度性别比”直接和“俄罗斯（国家）”比较。' },
+      { title: '5. 动态图趋势三句型（三大特征点）', content: '① 主谓：The percentage of food fell from 35% to 17%.\n② there be：There was an increase in ... from ... to ...\n③ 主谓宾：... saw / experienced a sharp decline.\n只抓始末(stood at/ended up with)、峰谷(peak/low/trough)、交叉(overtook)。牢记：有 a 就没有 -ly，rised 不存在（用 rose）！' },
+      { title: '6. 考场自查', content: '够 150 词了吗？20 分钟内能写完吗？概括段有没有偷偷写具体数字？过去年份是不是全用了过去时？' }
+    ];
+
+    const IELTS_WRITING_VOCAB = [
+      { term: 'increase / rise (rose) / climb / rocket', meaning: '上升/攀升/飙升（“安全”趋势动词，绝不写 rised）', src: '第16批·第31-32讲' },
+      { term: 'decrease / fall (fell) / decline', meaning: '减少/下降（过去式 fell / declined）', src: '第16批·第31讲' },
+      { term: 'slow(ly) / slight(ly) / mild(ly)', meaning: '幅度小（动副 fell mildly vs 形名 a mild fall）', src: '第16批·第32讲' },
+      { term: 'sharp(ly) / significant(ly) / dramatic(ally)', meaning: '幅度大（有 a 就没有 -ly：a sharp decline）', src: '第16批·第32讲' },
+      { term: 'stood at / rose to a peak of / overtook', meaning: '起点处于 / 达到峰值 / 交叉超越（动态图三大特征点）', src: '第16批·第32讲' },
+      { term: 'outweigh', meaning: 'v. 胜过（the positives outweigh the negatives 利大于弊）', src: '第4批·第7讲' }
+    ];
+
     const SPEAKING_CARDS = [
       {
-        id: 'sp1', part: 'Part 1', title: 'Work & Study / Career Goals',
-        prompt: 'What do you like most about your current major or work, and what do you hope to do in the future?',
-        outline: ['直接回答核心方向（如 HR / 跨国企业运营）', '给出 1 个吸引你的原因（people-centric + strategic impact）', '补充一个具体日常习惯或目标（improving English for global teams）'],
-        sample: 'I am particularly drawn to human resource management because it sits right at the intersection of business strategy and human psychology. What excites me most is helping teams unlock their potential, and in the near future I aim to work as an HRBP in a multinational environment.'
+        id: 'sp_off_1', part: '官方样题 · Part 1', title: 'Home town & Accommodation',
+        prompt: 'Let’s talk about your home town or village. What kind of place is it? What’s the most interesting part? Would you say it’s a good place to live?',
+        outline: ['来源：IELTS.org 官方口语样题', '回答框架（Mia）：观点 + 原因 + 举例', '可替换形容词：peaceful / livable / lively / bustling'],
+        sample: 'It is quite a small and peaceful town, about twenty kilometres from the city centre. The most interesting part is an old castle on top of a hill, which is well known locally. Although it is quiet, people are very friendly and there is a strong sense of community, so I would definitely say it is a livable place.'
       },
       {
-        id: 'sp2', part: 'Part 2', title: 'A skill you learned that took time',
-        prompt: 'Describe a practical skill you learned recently. You should say: what it was, how you learned it, what challenges you faced, and why it is useful.',
-        outline: ['背景引入：备考雅思/整理外企汇报能力', '过程细节：分模块训练、拆解模板、录音复盘', '挑战转折：一开始总是陷入自我审视、不敢开口', '结果收获：建立起结构化表达自信'],
-        sample: 'A skill I have been cultivating is structured business communication in English. At first, I hesitated whenever I had to present ideas in meetings, worrying too much about minor grammar slips. By practicing the STAR framework and recording my own answers daily, I shifted my focus from perfection to clarity.'
+        id: 'sp_off_2', part: '官方样题 · Part 2', title: 'Something important you own',
+        prompt: 'Describe something you own which is very important to you. You should say: where you got it from, how long you have had it, what you use it for, and explain why it is important to you.',
+        outline: ['来源：IELTS.org 官方样题（目标：2分钟说满）', '起：物品与来历（12岁生日礼物）', '承：日常用途（放松减压、进入另一个世界）', '转合：为什么独一无二、不可替代'],
+        sample: 'One of the most important things I own is my piano. I got it from my parents for my twelfth birthday, so I have had it for about nine years. Whenever I feel stressed, playing the piano acts as a great stress reliever because it takes me into another world where I can forget my worries. Even though I could buy another one, this piano is truly memorable and unique to me.'
       },
       {
-        id: 'sp3', part: 'Part 3', title: 'Remote Work & Company Culture',
-        prompt: 'Do you think remote work makes it harder for companies to build strong corporate culture?',
-        outline: ['先给辩证立场：确实带来挑战，但并非不可解决', '挑战面：减少茶水间偶遇（water-cooler moments）和归属感', '解法面：通过规律 1-on-1、清晰 OKR 与线下聚会弥补'],
-        sample: 'While working remotely inevitably reduces spontaneous face-to-face bonding, I would not say it destroys company culture altogether. Rather, it shifts the burden onto leadership to design intentional rituals—such as transparent async updates and meaningful 1-on-1 check-ins.'
+        id: 'sp_off_3', part: '官方样题 · Part 3', title: 'Status symbols & Advertising',
+        prompt: 'What kind of things give status to people in your country? Have things changed since your parents’ time? Do you think advertising influences what people buy?',
+        outline: ['来源：IELTS.org 官方样题（要求正反两面）', '举具体例子：豪车、名牌服饰、社交符号', '辩证延伸：环保意识兴起可能改变未来对汽车的看法'],
+        sample: 'The first things that come to mind are cars and designer clothing, because many people still view expensive brands as a symbol of social status. However, this mindset may gradually shift in the future. As environmental awareness grows, owning a large petrol car is becoming less reasonable, while sustainable and low-carbon lifestyles are gaining popularity.'
+      },
+      {
+        id: 'sp_course_1', part: '课程Unit 3 · Part 2', title: 'Sport & Stress Reliever（运动与减压）',
+        prompt: 'Describe a sport or physical activity you enjoy doing. You should say: what it is, where you do it, who you do it with, and explain how it makes you feel.',
+        outline: ['来源：第5批 第9-10讲（Unit 3 Sport & Exercise）', '必用感受词：exhilarating / energized / refreshed / blow off steam', '拓展点：build muscle strength / slow-paced sports'],
+        sample: 'A sport I really enjoy is jogging in the park near my home. I usually do it three times a week after work to blow off steam. Compared to nerve-racking deadlines at the office, running feels genuinely exhilarating and leaves me completely refreshed and energized for the next day.'
+      },
+      {
+        id: 'sp_course_2', part: '课程Unit 12 · Part 2', title: 'Tech Equipment / Website（科技与网站）',
+        prompt: 'Describe a useful piece of technology or website that you use often. You should say: what it is, how you learned to use it, how often you use it, and explain why it is important.',
+        outline: ['来源：第14批 第27-28讲（Unit 12 Leisure Activities）', '高频表达：virtual reality / VR headset / streamlined learning / mingle', '收尾衔接：Work & Study + 个人效率提升'],
+        sample: 'A piece of technology I rely on daily is my noise-cancelling headphones combined with an online study workbench. It helps me block out background distractions and focus deeply when preparing for IELTS. It has become indispensable to my evening routine because it keeps my notes, flashcards, and listening practice organized in one place.'
       }
+    ];
+
+    const IELTS_SPEAKING_VOCAB = [
+      { term: 'exhilarating / memorable', meaning: '振奋热血的 / 值得纪念的（替代 good）', src: '第5批·第9讲' },
+      { term: 'nail-biting / nerve-racking', meaning: '扣人心弦的 / 精神紧绷的（高压焦虑感）', src: '第5批·第9讲' },
+      { term: 'lively / bustling / dynamic', meaning: '热闹的 / 熙熙攘攘的 / 充满活力的', src: '第9批·第17讲' },
+      { term: 'energized / boosted / refreshed', meaning: '赋能抖擞 / 心情被提振 / 神清气爽', src: '第14批·第27讲' },
+      { term: 'blow off steam / stress reliever', meaning: '释压放松 / 减压方式（运动休闲高频）', src: '第5/14批' },
+      { term: 'peaceful / livable', meaning: '安静祥和的 / 宜居的（住处与家乡题）', src: '第9批·第17讲' },
+      { term: 'appetizing / tasty / yummy', meaning: '诱人食欲的 / 美味的（替代 delicious）', src: '第2批·第4讲' },
+      { term: 'binge watch / low-carbon lifestyle', meaning: '狂刷剧 / 低碳生活（休闲与环保 Part 3）', src: '第9/14批' }
+    ];
+
+    const YOUTUBE_SPEAKING_COACHES = [
+      { name: 'English with Lucy', accent: '现代标准英音', core: '口腔动作 + 连读 + 重音 + 语调的系统化跟读', how: '选30-60秒片段，标重读和连读，每次只修1个变量' },
+      { name: "Rachel's English", accent: '美式英语', core: '强弱读、弱化、节奏与音乐性决定自然度', how: '内容词画重音、功能词弱化，录3遍对比节奏' },
+      { name: 'Speak English With Vanessa', accent: '日常美语', core: '远离僵硬课本，无压力建立真实对话表达', how: '提取5个表达各造1句个人句子，脱稿讲1分钟' },
+      { name: 'mmmEnglish (Emma)', accent: '澳音/国际英语', core: '模仿法同步复制声音、停顿、语调与情绪', how: '中级自学者最适合做 Shadowing 跟读' },
+      { name: 'Go Natural English', accent: '职场美语', core: '建立“用英语思考—回应—沟通”的习惯', how: '结合外企会议与工作场景练习即时回应' },
+      { name: "The Accent's Way (Hadar)", accent: '发音赋能', core: '清晰度与自信比“假装母语者”更重要', how: '降低自我审视与口音焦虑，当自己的口语教练' },
+      { name: 'Bob the Canadian', accent: '清晰加音', core: '把语言放回真实场景、可见物品与生活任务', how: '慢速清晰输入，积累日常高频名词' },
+      { name: 'Speak English With Tiffani', accent: '美语结构', core: '先组织思想再说，用结构扩展答案', how: '专门攻克脑中空白与回答太短的问题' },
+      { name: 'English Speaking Success (Keith)', accent: '英音/雅思', core: '发现语言—刻意练习—间隔复习，拒绝背模板', how: '最贴合雅思 Part 1-3 的自然展开训练' },
+      { name: 'Mr Duncan', accent: '英音直播', core: '保持好奇与兴趣，长期沉浸形成语感', how: '碎片时间听文化与词义辨析' }
     ];
 
     const WRITING_SCAFFOLDS = {
       task2_opinion: [
-        '1. Introduction：改写题目背景 + 明确个人立场（To a large extent, I agree that...）',
-        '2. Body 1：核心论点一 + 机理解释（This stems from the fact that...）+ 举例',
-        '3. Body 2：核心论点二 / 让步反驳（Admittedly, critics argue... However, ...）',
-        '4. Conclusion：重申核心观点（In conclusion, ...）+ 一句展望，不引入新论据'
+        '1. 开头段三句模式：背景改写 + 争议点引出 + 个人立场（圣诞树结构：让步+立论）',
+        '2. Body 1（立论）：主旨句 + 因果法解释 + 举例法展开',
+        '3. Body 2（让步反驳 / 第二论点）：Admittedly... However... + 对比法强化',
+        '4. 结尾段：重申观点（In conclusion...），不引入新论据'
       ],
       task2_discuss: [
         '1. Introduction：点明争议双方 + 表明将在下文分析并给出倾向',
-        '2. Body 1：阐述视角 A 及其合理性（Proponents of ... maintain that...）',
-        '3. Body 2：阐述视角 B 及其深层原因（On the other hand, ...）+ 个人倾向',
+        '2. Body 1：视角 A 及其合理性（Proponents maintain that...）',
+        '3. Body 2：视角 B 及其深层原因 + 个人倾向（On the other hand...）',
         '4. Conclusion：平衡总结双方条件，给出明确最终判断'
       ],
       task2_problem: [
-        '1. Introduction：现象改写 + 点明将剖析成因并提出可行对策',
-        '2. Body 1（Causes）：2 个深层原因（个人/企业/社会层面拆分）',
-        '3. Body 2（Solutions）：对应成因给出主体明确的方案（政府/公司/个人）',
-        '4. Conclusion：总结问题可缓解性，强调多方协同'
+        '1. 报告类 PRS（追因求解）：审题区分问的是 Causes / Effects 还是 Solutions',
+        '2. Body 1（Causes）：拆解 2 个核心原因（可适当使用被动语态增加客观感）',
+        '3. Body 2（Solutions）：对应原因给出主体明确的方案（政府/企业/个人）',
+        '4. Conclusion：总结问题可缓解，强调多方协同落地'
       ],
       task1_trend: [
-        '1. Introduction：1 句话同义改写图表对象、单位与时间跨度',
-        '2. Overview：最关键！概括整体趋势（上升/下降）与最大/最小极值，不写具体数字',
-        '3. Detail 1：按时间段或高值组别展开精准数据对比（surpassed / peaked at）',
-        '4. Detail 2：低值组别或交叉点描述（remained relatively stable / converged at）'
+        '1. 开头段（1句）：五改一删（删 below，换 show，改国家与时间表达）',
+        '2. 概括段（1-2句）：对比大趋势与极值（绝不写具体数值！）',
+        '3. 细节段一（4句）：用主谓 / there be / 主谓宾三大趋势句型写起点与峰值',
+        '4. 细节段二（4句）：重点写谷底、交叉点（overtook）与终点对比'
+      ],
+      task1_static: [
+        '1. 开头段（1句）：五改一删改写题目（a UK school = a British school）',
+        '2. 概括段（2句）：极值对比（highest vs lowest）+ 整体差异归纳',
+        '3. 细节段一（4句）：最大、第二（ranked second, with...，跳过 Others）',
+        '4. 细节段二（4句）：相似（quite similar）、最小对比（slightly/far lower than）'
       ]
     };
 
@@ -984,7 +1137,9 @@
         return {
           ...structuredClone(DEFAULT_DATA),
           ...parsed,
-          tts: { ...DEFAULT_DATA.tts, ...(parsed.tts || {}) }
+          tts: { ...DEFAULT_DATA.tts, ...(parsed.tts || {}) },
+          planChecks: { ...(parsed.planChecks || {}) },
+          errorLog: Array.isArray(parsed.errorLog) ? parsed.errorLog : []
         };
       } catch {
         return structuredClone(DEFAULT_DATA);
@@ -1468,78 +1623,350 @@
     }
     document.querySelectorAll('.ielts-tab').forEach(b => b.addEventListener('click', () => setIeltsTab(b.dataset.ieltsTab)));
 
-    function renderIeltsTasks() {
-      const container = document.getElementById('ielts-tab-tasks');
-      const groups = {};
-      for (const t of state.ieltsTasks) {
-        groups[t.skill] = groups[t.skill] || [];
-        groups[t.skill].push(t);
-      }
-      container.innerHTML = Object.entries(groups).map(([skill, items]) => {
-        const doneCount = items.filter(i => i.done).length;
-        return `
-          <div class="glass-panel rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">${skill}</h3>
-              <span class="text-xs text-[var(--muted-foreground)] font-mono">${doneCount}/${items.length}</span>
-            </div>
-            <div class="space-y-2">
-              ${items.map(t => `
-                <label class="flex items-start gap-2.5 p-2.5 rounded-xl glass-subtle text-xs cursor-pointer">
-                  <input type="checkbox" data-task-id="${t.id}" ${t.done ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
-                  <span class="${t.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${t.title}</span>
-                </label>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('input[data-task-id]').forEach(cb => {
-        cb.addEventListener('change', () => {
-          const item = state.ieltsTasks.find(x => x.id === cb.dataset.taskId);
-          if (item) { item.done = cb.checked; saveState(); renderIeltsTasks(); }
-        });
+    let activePlanWeek = 'ALL';
+    function renderIeltsOverview() {
+      const box = document.getElementById('ielts-tab-overview');
+      if (!box) return;
+      const doneTotal = PLAN_30_DAYS.filter(d => state.planChecks[d.day]).length;
+      const filtered = PLAN_30_DAYS.filter(d => {
+        if (activePlanWeek === 'ALL') return true;
+        if (activePlanWeek === 'TODO') return !state.planChecks[d.day];
+        return String(d.week) === activePlanWeek;
       });
-    }
 
-    let activeParaTopic = '全部';
-    function renderParaphrases() {
-      const topics = ['全部', ...new Set(PARAPHRASES.map(p => p.topic))];
-      document.getElementById('paraTopicFilters').innerHTML = topics.map(tp => `
-        <button data-pt="${tp}" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer ${tp === activeParaTopic ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)]'}">${tp}</button>
-      `).join('');
-      document.querySelectorAll('#paraTopicFilters button').forEach(b => b.addEventListener('click', () => { activeParaTopic = b.dataset.pt; renderParaphrases(); }));
+      const pct = Math.round((doneTotal / PLAN_30_DAYS.length) * 100);
+      const weeks = [
+        { k: 'ALL', label: `全部 (${PLAN_30_DAYS.length}天)` },
+        { k: '1', label: '第1周 · 摸底/读听' },
+        { k: '2', label: '第2周 · 配对/口语P1-2' },
+        { k: '3', label: '第3周 · 写作强化' },
+        { k: '4', label: '第4周 · 模考冲刺' },
+        { k: 'TODO', label: `未完成 (${PLAN_30_DAYS.length - doneTotal})` }
+      ];
 
-      const q = document.getElementById('paraSearchInput').value.trim().toLowerCase();
-      const filtered = PARAPHRASES.filter(p =>
-        (activeParaTopic === '全部' || p.topic === activeParaTopic) &&
-        (!q || p.basic.toLowerCase().includes(q) || p.advanced.toLowerCase().includes(q) || p.example.toLowerCase().includes(q))
-      );
-
-      document.getElementById('paraGrid').innerHTML = filtered.map((p, idx) => `
-        <div class="glass-panel rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)]">${p.topic}</span>
-            <button data-add-para="${idx}" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">+ 存入闪卡</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="line-through text-[var(--muted-foreground)]">${p.basic}</span>
-            <span>→</span>
-            <span class="font-bold text-[var(--primary)] text-sm">${p.advanced}</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">${p.example}</p>
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          ${IELTS_BATCH_INDEX.map(b => `
+            <div class="glass-panel rounded-2xl p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-[var(--primary)]">${b.skill}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${b.teacher}</span>
+              </div>
+              <div class="text-xs leading-relaxed">${b.batches}</div>
+              <div class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">缺口提示：${b.gap}</div>
+            </div>
+          `).join('')}
         </div>
-      `).join('');
 
-      document.querySelectorAll('[data-add-para]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = filtered[Number(btn.dataset.addPara)];
-          addFlashcard('IELTS', item.advanced, `替代: ${item.basic}`, `${item.topic}高分同义替换`, item.example);
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">30 天复习打卡表（工作日 1 小时 · 周末 1.5–2 小时）</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">进度：<strong class="text-[var(--foreground)]">${doneTotal} / 30</strong> 天 (${pct}%) · 哪怕当天只有 10 分钟，词汇不断</p>
+            </div>
+            <div class="w-40 h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full bg-[var(--primary)] transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 flex-wrap" id="planWeekFilters">
+            ${weeks.map(w => `
+              <button data-pw="${w.k}" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer ${activePlanWeek === w.k ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] hover:bg-[var(--secondary)]'}">${w.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
+            ${filtered.map(d => {
+              const checked = !!state.planChecks[d.day];
+              return `
+                <label class="flex items-start gap-2.5 p-3 rounded-xl glass-subtle text-xs cursor-pointer">
+                  <input type="checkbox" data-plan-day="${d.day}" ${checked ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)] shrink-0" />
+                  <div class="min-w-0 space-y-0.5 ${checked ? 'opacity-60' : ''}">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-[var(--primary)] font-mono">Day ${d.day}</span>
+                      <span class="text-[var(--muted-foreground)]">${d.date}</span>
+                    </div>
+                    <div class="font-medium ${checked ? 'line-through' : ''}">${d.task}</div>
+                    <div class="text-[var(--muted-foreground)]">📍 ${d.ref}</div>
+                    <div class="text-[var(--muted-foreground)]">✅ 验收：${d.target}</div>
+                  </div>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">精简错题本（只记三样：题号 / 错因 / 下次对策）</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">源自《30天复习计划》：超过三样的错题本不会再翻</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input id="errRefInput" type="text" placeholder="题号/出处（如 C18T1 S3 Q24）" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]" />
+            <input id="errTypeInput" type="text" placeholder="错误类型（定位错/同义转漏听）" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]" />
+            <input id="errFixInput" type="text" placeholder="下次怎么做" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]" />
+            <button id="addErrBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ 记录错题</button>
+          </div>
+          <div id="errLogList" class="space-y-1.5">
+            ${(state.errorLog || []).length === 0
+              ? '<div class="text-xs text-[var(--muted-foreground)]">暂无错题记录，模考或练习后随时记一条。</div>'
+              : state.errorLog.map((e, i) => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl glass-subtle text-xs">
+                    <div class="space-x-2">
+                      <span class="font-mono font-bold text-[var(--primary)]">${e.ref}</span>
+                      <span class="px-1.5 py-0.5 rounded border border-[var(--border)]">${e.type}</span>
+                      <span class="text-[var(--muted-foreground)]">→ ${e.fix}</span>
+                    </div>
+                    <button data-del-err="${i}" class="text-[var(--error)] text-xs cursor-pointer">删除</button>
+                  </div>
+                `).join('')}
+          </div>
+        </div>
+      `;
+
+      box.querySelectorAll('#planWeekFilters button').forEach(b => {
+        b.addEventListener('click', () => { activePlanWeek = b.dataset.pw; renderIeltsOverview(); });
+      });
+      box.querySelectorAll('input[data-plan-day]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.planChecks[cb.dataset.planDay] = cb.checked;
+          saveState();
+          renderIeltsOverview();
+        });
+      });
+      document.getElementById('addErrBtn').addEventListener('click', () => {
+        const ref = document.getElementById('errRefInput').value.trim();
+        const type = document.getElementById('errTypeInput').value.trim();
+        const fix = document.getElementById('errFixInput').value.trim();
+        if (!ref || !type) return showToast('请至少填写题号和错误类型');
+        state.errorLog.unshift({ ref, type, fix: fix || '回听/回读定位' });
+        saveState();
+        renderIeltsOverview();
+        showToast('已记入错题本');
+      });
+      box.querySelectorAll('[data-del-err]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.errorLog.splice(Number(b.dataset.delErr), 1);
+          saveState();
+          renderIeltsOverview();
         });
       });
     }
-    document.getElementById('paraSearchInput').addEventListener('input', renderParaphrases);
+
+    function renderIeltsListening() {
+      const box = document.getElementById('ielts-tab-listening');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${IELTS_LISTENING_GUIDE.map(g => `
+            <div class="glass-panel rounded-2xl p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold">${g.title}</h3>
+                <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">${g.batch}</span>
+              </div>
+              <ul class="space-y-1.5 text-xs text-[var(--muted-foreground)] list-disc pl-4 leading-relaxed">
+                ${g.points.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">听力场景词 · 同义转 · 学术词（源自《雅思词汇表》）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">听力词必须会拼写，拼错即算错</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${IELTS_LISTENING_VOCAB.map((v, i) => `
+              <div class="glass-subtle rounded-xl p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[var(--primary)]">${v.term}</span>
+                  <button data-lv-add="${i}" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">+ 闪卡</button>
+                </div>
+                <div class="text-xs">${v.meaning}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${v.src}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      box.querySelectorAll('[data-lv-add]').forEach(b => {
+        b.addEventListener('click', () => {
+          const v = IELTS_LISTENING_VOCAB[Number(b.dataset.lvAdd)];
+          addFlashcard('IELTS', v.term, v.meaning, `听力 · ${v.src}`, '');
+        });
+      });
+    }
+
+    function renderIeltsReading() {
+      const box = document.getElementById('ielts-tab-reading');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${IELTS_READING_GUIDE.map(g => `
+            <div class="glass-panel rounded-2xl p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold">${g.title}</h3>
+                <span class="px-2 py-0.5 rounded-md text-xs border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">${g.batch}</span>
+              </div>
+              <ul class="space-y-1.5 text-xs text-[var(--muted-foreground)] list-disc pl-4 leading-relaxed">
+                ${g.points.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+          <div class="glass-panel rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-bold">课程实战精读篇目索引</h3>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${IELTS_READING_PASSAGES.map(p => `<span class="px-2.5 py-1 rounded-lg glass-subtle text-xs">${p}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">熟词僻义 & 阅读学术词（第1 / 7 / 13批）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">词汇自测基线：testyourvocab.com</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${IELTS_READING_VOCAB.map((v, i) => `
+              <div class="glass-subtle rounded-xl p-3 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[var(--primary)]">${v.term}</span>
+                  <button data-rv-add="${i}" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">+ 闪卡</button>
+                </div>
+                <div class="text-xs">${v.meaning}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${v.src}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold">通用高分同义替换矩阵（读/写/听共用）</h3>
+            <input id="paraSearchInput" type="search" placeholder="搜索基础词或高分替换词..." class="px-3 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] w-52" />
+          </div>
+          <div id="paraGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      `;
+      box.querySelectorAll('[data-rv-add]').forEach(b => {
+        b.addEventListener('click', () => {
+          const v = IELTS_READING_VOCAB[Number(b.dataset.rvAdd)];
+          addFlashcard('IELTS', v.term, v.meaning, `阅读 · ${v.src}`, '');
+        });
+      });
+
+      const renderParaInner = () => {
+        const q = (document.getElementById('paraSearchInput').value || '').trim().toLowerCase();
+        const filtered = PARAPHRASES.filter(p => !q || p.basic.toLowerCase().includes(q) || p.advanced.toLowerCase().includes(q) || p.example.toLowerCase().includes(q));
+        document.getElementById('paraGrid').innerHTML = filtered.map((p, idx) => `
+          <div class="glass-subtle rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">${p.topic}</span>
+              <button data-add-para="${idx}" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">+ 闪卡</button>
+            </div>
+            <div class="text-xs"><span class="line-through text-[var(--muted-foreground)]">${p.basic}</span> → <span class="font-bold text-[var(--primary)]">${p.advanced}</span></div>
+            <div class="text-xs text-[var(--muted-foreground)]">${p.example}</div>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-add-para]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = filtered[Number(btn.dataset.addPara)];
+            addFlashcard('IELTS', item.advanced, `替代: ${item.basic}`, `${item.topic}同义替换`, item.example);
+          });
+        });
+      };
+      document.getElementById('paraSearchInput').addEventListener('input', renderParaInner);
+      renderParaInner();
+    }
+
+    function renderIeltsWritingGuide() {
+      const box = document.getElementById('ieltsWritingGuideBox');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">《雅思写作 Task 1 速查一页》核心浓缩（主讲 孙超 · 第24/31-32讲）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">小作文 20m/150词 · 大作文 40m/250词</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${IELTS_TASK1_CHEATSHEET.map(c => `
+              <div class="glass-subtle rounded-xl p-3 space-y-1">
+                <div class="text-xs font-bold text-[var(--primary)]">${c.title}</div>
+                <pre class="text-xs whitespace-pre-wrap font-sans text-[var(--muted-foreground)] leading-relaxed">${c.content}</pre>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-bold">写作趋势词 & 程度词速记（第4/16批）</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${IELTS_WRITING_VOCAB.map((v, i) => `
+              <div class="glass-subtle rounded-xl p-3 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[var(--primary)]">${v.term}</span>
+                  <button data-wv-add="${i}" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">+ 闪卡</button>
+                </div>
+                <div class="text-xs">${v.meaning}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${v.src}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      box.querySelectorAll('[data-wv-add]').forEach(b => {
+        b.addEventListener('click', () => {
+          const v = IELTS_WRITING_VOCAB[Number(b.dataset.wvAdd)];
+          addFlashcard('IELTS', v.term, v.meaning, `写作 · ${v.src}`, '');
+        });
+      });
+    }
+
+    function renderSpeakingExtras() {
+      const box = document.getElementById('ieltsSpeakingExtras');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">口语感受词 & 话题词（别只会说 good / like）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">源自第2/5/9/14批回放笔记</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${IELTS_SPEAKING_VOCAB.map((v, i) => `
+              <div class="glass-subtle rounded-xl p-3 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[var(--primary)]">${v.term}</span>
+                  <button data-sv-add="${i}" class="px-2 py-0.5 rounded text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">+ 闪卡</button>
+                </div>
+                <div class="text-xs">${v.meaning}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${v.src}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">YouTube 十大英语口语博主 · 核心心法与可复制练法</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${YOUTUBE_SPEAKING_COACHES.map(c => `
+              <div class="glass-subtle rounded-xl p-3 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[var(--primary)]">${c.name}</span>
+                  <span class="px-2 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]">${c.accent}</span>
+                </div>
+                <div class="text-xs">${c.core}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">🎯 练法：${c.how}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      box.querySelectorAll('[data-sv-add]').forEach(b => {
+        b.addEventListener('click', () => {
+          const v = IELTS_SPEAKING_VOCAB[Number(b.dataset.svAdd)];
+          addFlashcard('IELTS', v.term, v.meaning, `口语 · ${v.src}`, '');
+        });
+      });
+    }
 
     let activeSpeakingId = SPEAKING_CARDS[0].id;
     function renderSpeaking() {
@@ -2434,10 +2861,13 @@
       renderWritingScaffold();
       updateWritingCount();
 
-      renderIeltsTasks();
-      renderParaphrases();
+      renderIeltsOverview();
+      renderIeltsListening();
+      renderIeltsReading();
+      renderIeltsWritingGuide();
       renderSpeaking();
-      setIeltsTab('tasks');
+      renderSpeakingExtras();
+      setIeltsTab('overview');
 
       renderMncGlossary();
       renderMncTemplates();
