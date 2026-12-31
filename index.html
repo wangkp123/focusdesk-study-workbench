@@ -105,35 +105,35 @@
     }
 
     body[data-scenery="snowy"] {
-      --background: #0c1726;
-      --content: #122236;
-      --card: #112033;
-      --sidebar: #0d1a2b;
-      --card-border: rgba(196, 230, 255, 0.28);
-      --border: rgba(186, 224, 255, 0.24);
-      --foreground: #f4f9ff;
-      --muted-foreground: #aac6df;
-      --primary: #7dd3fc;
-      --primary-foreground: #072238;
-      --secondary: rgba(186, 224, 255, 0.16);
-      --accent: #bae6fd;
+      --background: #17141f;
+      --content: #211c2b;
+      --card: #1f1a29;
+      --sidebar: #181421;
+      --card-border: rgba(232, 212, 224, 0.24);
+      --border: rgba(226, 206, 220, 0.20);
+      --foreground: #f8f3f7;
+      --muted-foreground: #c4b5c4;
+      --primary: #e6c2cf;
+      --primary-foreground: #24131c;
+      --secondary: rgba(226, 206, 220, 0.14);
+      --accent: #f3dce4;
     }
     body[data-scenery="snowy"] #sceneryVeil {
-      background: linear-gradient(180deg, rgba(12, 24, 42, 0.10) 0%, rgba(15, 29, 48, 0.20) 100%) !important;
+      background: linear-gradient(180deg, rgba(20, 16, 28, 0.14) 0%, rgba(26, 20, 34, 0.22) 100%) !important;
     }
     body[data-scenery="snowy"] .glass-panel {
-      background: rgba(16, 32, 52, 0.65);
+      background: rgba(30, 24, 38, 0.66);
       backdrop-filter: blur(13px);
       -webkit-backdrop-filter: blur(13px);
-      box-shadow: 0 10px 30px rgba(4, 14, 28, 0.28), inset 0 1px 0 rgba(224, 242, 254, 0.20);
+      box-shadow: 0 10px 30px rgba(10, 6, 16, 0.28), inset 0 1px 0 rgba(246, 232, 240, 0.16);
     }
     body[data-scenery="snowy"] .glass-sidebar {
-      background: rgba(12, 25, 42, 0.72);
+      background: rgba(24, 19, 32, 0.74);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
     body[data-scenery="snowy"] .glass-subtle {
-      background: rgba(19, 38, 60, 0.56);
+      background: rgba(36, 29, 46, 0.56);
     }
 
     body[data-scenery="cyber"] {
@@ -1471,7 +1471,7 @@
     let drops = [];
     let forestScene = { backTrees: [], midTrees: [], mistPuffs: [], leafDews: [], glassDews: [], sparkles: [], ripples: [] };
     let lampScene = { bokeh: [], motes: [] };
-    let snowScene = { flakes: [], crystals: [], backTrees: [], frontTrees: [], gusts: [] };
+    let snowScene = { stars: [], clouds: [], smoke: [], flakes: [], bokeh: [], crystals: [], backTrees: [], frontTrees: [], gusts: [] };
     let cyberScene = { backBuildings: [], frontBuildings: [], cars: [], rain: [], signs: [] };
     let lastFrameTime = performance.now();
 
@@ -1611,66 +1611,88 @@
         ember: i % 4 === 0
       }));
 
-      // Snowy Winter entities (Heavy 3-depth Snowfall + Rotating Crystals + Snow-Laden Pines + Wind Gusts)
-      snowScene.flakes = Array.from({ length: 185 }, (_, i) => {
-        const layer = i < 78 ? 0 : (i < 148 ? 1 : 2);
+      // Snowy Winter entities (Bright Pearlescent Dawn Snowscape + Ultra-Slow Feather-Light Snowfall)
+      snowScene.stars = [];
+      snowScene.clouds = Array.from({ length: 7 }, (_, i) => ({
+        x: Math.random() * (w + 520) - 260,
+        y: h * (0.09 + (i % 3) * 0.11) + (Math.random() - 0.5) * 26,
+        rx: 210 + Math.random() * 230,
+        ry: 34 + Math.random() * 34,
+        speed: 0.07 + Math.random() * 0.10,
+        alpha: 0.24 + Math.random() * 0.20
+      }));
+      snowScene.smoke = Array.from({ length: 14 }, (_, i) => ({
+        age: i / 14,
+        drift: (Math.random() - 0.5) * 12,
+        size: 4 + Math.random() * 5
+      }));
+
+      // 265 ultra-slow, weightless feather-like snowflakes across 3 depths + 20 dreamy bokeh orbs
+      snowScene.flakes = Array.from({ length: 265 }, (_, i) => {
+        const layer = i < 110 ? 0 : (i < 215 ? 1 : 2);
         return {
           x: Math.random() * w,
           y: Math.random() * h,
-          r: layer === 0 ? (1.0 + Math.random() * 1.4) : (layer === 1 ? (2.2 + Math.random() * 2.4) : (4.2 + Math.random() * 4.2)),
-          vy: layer === 0 ? (0.85 + Math.random() * 0.8) : (layer === 1 ? (1.45 + Math.random() * 1.2) : (2.1 + Math.random() * 1.5)),
-          vx: -(0.35 + layer * 0.38 + Math.random() * 0.55),
-          swayAmp: 0.4 + layer * 0.55 + Math.random() * 0.5,
-          swayFreq: 0.8 + Math.random() * 1.3,
+          r: layer === 0 ? (1.0 + Math.random() * 1.4) : (layer === 1 ? (2.2 + Math.random() * 2.4) : (4.0 + Math.random() * 3.8)),
+          vy: layer === 0 ? (0.14 + Math.random() * 0.18) : (layer === 1 ? (0.24 + Math.random() * 0.24) : (0.36 + Math.random() * 0.30)),
+          vx: (Math.random() - 0.5) * 0.12,
+          swayAmp: layer === 0 ? 0.18 : (layer === 1 ? 0.34 : 0.48),
+          swayFreq: 0.35 + Math.random() * 0.45,
           phase: Math.random() * Math.PI * 2,
-          alpha: layer === 0 ? (0.35 + Math.random() * 0.3) : (layer === 1 ? (0.62 + Math.random() * 0.3) : (0.55 + Math.random() * 0.32)),
+          alpha: layer === 0 ? (0.55 + Math.random() * 0.30) : (layer === 1 ? (0.78 + Math.random() * 0.20) : (0.82 + Math.random() * 0.18)),
           layer
         };
       });
-      snowScene.crystals = Array.from({ length: 16 }, () => ({
+      snowScene.bokeh = Array.from({ length: 20 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        size: 6 + Math.random() * 8,
-        vy: 0.95 + Math.random() * 1.1,
-        vx: -(0.45 + Math.random() * 0.7),
-        rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 0.025,
+        r: 10 + Math.random() * 16,
+        vy: 0.24 + Math.random() * 0.24,
+        vx: (Math.random() - 0.5) * 0.14,
+        swayAmp: 0.42 + Math.random() * 0.35,
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.45 + Math.random() * 0.4
+        alpha: 0.28 + Math.random() * 0.22
       }));
-      const snowBackN = Math.max(16, Math.floor(w / 62));
-      const snowFrontN = Math.max(12, Math.floor(w / 86));
-      snowScene.backTrees = Array.from({ length: snowBackN }, (_, i) => {
-        const ratio = i / Math.max(1, snowBackN - 1);
-        const edgeBoost = Math.pow(Math.abs(ratio - 0.5) * 2, 1.3) * 85;
-        return {
-          x: ratio * w + Math.sin(i * 9.3) * 24,
-          height: h * 0.23 + ((i * 43) % 85) + edgeBoost,
-          width: 82 + ((i * 29) % 52),
-          tiers: 5 + (i % 2),
-          phase: i * 0.8,
-          swayAmp: 3.2 + (i % 3) * 1.1
-        };
-      });
-      snowScene.frontTrees = Array.from({ length: snowFrontN }, (_, i) => {
-        const ratio = i / Math.max(1, snowFrontN - 1);
-        const edgeBoost = Math.pow(Math.abs(ratio - 0.5) * 2, 1.25) * 135;
-        return {
-          x: ratio * w + Math.cos(i * 6.7) * 28,
-          height: h * 0.28 + ((i * 59) % 98) + edgeBoost,
-          width: 112 + ((i * 37) % 64),
-          tiers: 6 + (i % 2),
-          phase: i * 0.95 + 1.4,
-          swayAmp: 4.8 + (i % 3) * 1.4
-        };
-      });
-      snowScene.gusts = Array.from({ length: 7 }, (_, i) => ({
-        x: Math.random() * (w + 400) - 200,
-        y: h * (0.18 + i * 0.11),
-        len: 220 + Math.random() * 260,
-        h: 36 + Math.random() * 44,
-        speed: 2.2 + Math.random() * 2.4,
-        alpha: 0.05 + Math.random() * 0.06
+      snowScene.crystals = Array.from({ length: 18 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 5.5 + Math.random() * 6.5,
+        vy: 0.20 + Math.random() * 0.22,
+        vx: (Math.random() - 0.5) * 0.10,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.007,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.60 + Math.random() * 0.32
+      }));
+
+      // Natural organic frost-covered woodland clusters (Japanese winter watercolor look)
+      const backGroves = [0.02, 0.06, 0.11, 0.15, 0.21, 0.27, 0.36, 0.44, 0.55, 0.62, 0.68, 0.85, 0.90, 0.95, 0.99];
+      snowScene.backTrees = backGroves.map((rx, i) => ({
+        x: rx * w + Math.sin(i * 5.7) * 14,
+        baseOffset: (Math.sin(rx * Math.PI) * 24),
+        height: h * (0.14 + ((i * 37) % 10) * 0.014) + (rx < 0.22 || rx > 0.82 ? 55 : 0),
+        width: 46 + ((i * 23) % 30),
+        seed: i * 17 + 3,
+        phase: i * 0.85,
+        swayAmp: 1.4 + (i % 3) * 0.5
+      }));
+      const frontGroves = [0.01, 0.07, 0.13, 0.19, 0.26, 0.64, 0.87, 0.93, 0.98];
+      snowScene.frontTrees = frontGroves.map((rx, i) => ({
+        x: rx * w + Math.cos(i * 4.3) * 16,
+        baseOffset: rx < 0.3 ? 10 : (rx > 0.8 ? 6 : 20),
+        height: h * (0.20 + ((i * 41) % 12) * 0.015) + (rx < 0.15 || rx > 0.88 ? 85 : 0),
+        width: 60 + ((i * 29) % 38),
+        seed: i * 29 + 11,
+        phase: i * 1.1 + 0.7,
+        swayAmp: 2.0 + (i % 3) * 0.6
+      }));
+      snowScene.gusts = Array.from({ length: 6 }, (_, i) => ({
+        x: Math.random() * (w + 480) - 240,
+        y: h * (0.30 + i * 0.11),
+        len: 280 + Math.random() * 280,
+        h: 42 + Math.random() * 44,
+        speed: 0.32 + Math.random() * 0.40,
+        alpha: 0.14 + Math.random() * 0.12
       }));
 
       // Cyberpunk Neon City entities (Skyline Towers + Neon Signs + Hover-Cars + Synthwave Grid + Neon Rain)
@@ -2375,72 +2397,273 @@
       }
     }
 
-    function drawSnowPine(x, baseY, height, width, tiers, treeColor, snowColor, sway) {
-      // Dark winter trunk
-      ctx.fillStyle = treeColor;
-      const trunkW = Math.max(6, width * 0.11);
-      const trunkH = height * 0.34;
+    function drawWinterFir(x, baseY, height, width, seed, bodyColor, frostColor, sway) {
+      // Natural painterly evergreen fir silhouette (irregular feathery boughs, no cartoon triangle hats)
+      const trunkW = Math.max(3.5, width * 0.09);
+      ctx.fillStyle = bodyColor;
       ctx.beginPath();
-      ctx.moveTo(x - trunkW * 0.6, baseY + 6);
-      ctx.lineTo(x + trunkW * 0.6, baseY + 6);
-      ctx.lineTo(x + trunkW * 0.25 + sway * 0.15, baseY - trunkH);
-      ctx.lineTo(x - trunkW * 0.25 + sway * 0.15, baseY - trunkH);
+      ctx.moveTo(x - trunkW * 0.6, baseY + 12);
+      ctx.lineTo(x + trunkW * 0.6, baseY + 12);
+      ctx.lineTo(x + trunkW * 0.18 + sway * 0.4, baseY - height * 0.85);
+      ctx.lineTo(x - trunkW * 0.18 + sway * 0.4, baseY - height * 0.85);
       ctx.closePath();
       ctx.fill();
 
-      const startY = baseY - height * 0.10;
-      const crownH = height * 0.90;
-      for (let i = 0; i < tiers; i++) {
-        const t0 = i / tiers;
-        const t1 = Math.min(1, (i + 1.72) / tiers);
-        const tierBaseY = startY - t0 * crownH;
-        const tierTopY = startY - t1 * crownH;
-        const halfW = width * 0.54 * Math.pow(1 - t0 * 0.76, 0.92);
-        const baseSway = sway * Math.pow(t0, 1.35);
-        const tipSway = sway * Math.pow(t1, 1.5);
-        const droop = 8 + (1 - t0) * 10;
+      const levels = 11;
+      for (let i = 0; i < levels; i++) {
+        const u = i / (levels - 1);
+        const y = baseY - height * (0.14 + u * 0.84);
+        const nextY = baseY - height * (0.14 + Math.min(1, u + 0.14) * 0.84);
+        const asymL = 0.85 + Math.abs(Math.sin(seed + i * 2.1)) * 0.30;
+        const asymR = 0.85 + Math.abs(Math.cos(seed + i * 1.7)) * 0.30;
+        const span = width * 0.56 * Math.pow(1 - u * 0.84, 0.82);
+        const bSway = sway * Math.pow(u, 1.4);
+        const tipSway = sway * Math.pow(Math.min(1, u + 0.14), 1.5);
+        const droop = 7 + (1 - u) * 11;
 
-        // Evergreen bough silhouette
-        ctx.fillStyle = treeColor;
+        // Soft organic dark-indigo pine bough
+        ctx.fillStyle = bodyColor;
         ctx.beginPath();
-        ctx.moveTo(x + tipSway, tierTopY);
-        ctx.quadraticCurveTo(x + baseSway - halfW * 0.45, tierTopY + (tierBaseY - tierTopY) * 0.68, x + baseSway - halfW, tierBaseY + droop);
-        ctx.quadraticCurveTo(x + baseSway, tierBaseY + droop * 0.4, x + baseSway + halfW, tierBaseY + droop);
-        ctx.quadraticCurveTo(x + baseSway + halfW * 0.45, tierTopY + (tierBaseY - tierTopY) * 0.68, x + tipSway, tierTopY);
+        ctx.moveTo(x + tipSway, nextY - 5);
+        ctx.bezierCurveTo(
+          x + bSway - span * 0.35 * asymL, y - 2,
+          x + bSway - span * 0.78 * asymL, y + droop * 0.4,
+          x + bSway - span * asymL, y + droop
+        );
+        ctx.quadraticCurveTo(x + bSway - span * 0.35, y + droop * 0.45, x + bSway, y + droop * 0.75);
+        ctx.quadraticCurveTo(x + bSway + span * 0.35, y + droop * 0.45, x + bSway + span * asymR, y + droop);
+        ctx.bezierCurveTo(
+          x + bSway + span * 0.78 * asymR, y + droop * 0.4,
+          x + bSway + span * 0.35 * asymR, y - 2,
+          x + tipSway, nextY - 5
+        );
         ctx.closePath();
         ctx.fill();
 
-        // Thick bright white snow blanket resting on upper half of each bough
-        ctx.fillStyle = snowColor;
-        const snowDrop = (tierBaseY - tierTopY) * 0.54;
-        const snowHalfW = halfW * 0.76;
+        // Delicate moonlit frost & snow dusting on the upper-left bough ridges (organic, painterly)
+        if (i > 0 && (i % 2 === 0 || u > 0.55)) {
+          ctx.strokeStyle = frostColor;
+          ctx.lineWidth = Math.max(1.2, (1 - u * 0.55) * 3.0);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x + tipSway - 1, nextY - 2);
+          ctx.quadraticCurveTo(x + bSway - span * 0.42 * asymL, y + droop * 0.15, x + bSway - span * 0.84 * asymL, y + droop * 0.78);
+          ctx.stroke();
+
+          if (u > 0.45) {
+            ctx.beginPath();
+            ctx.moveTo(x + tipSway + 1, nextY - 1);
+            ctx.quadraticCurveTo(x + bSway + span * 0.32 * asymR, y + droop * 0.18, x + bSway + span * 0.62 * asymR, y + droop * 0.62);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function drawSnowyForegroundBough(side, w, h, t) {
+      const isLeft = side === 'left';
+      const sway = Math.sin(t * 0.55 + (isLeft ? 0 : 2.1)) * 4;
+      const rootX = isLeft ? -16 : w + 16;
+      const dir = isLeft ? 1 : -1;
+      const span = Math.min(w * 0.23, 270);
+
+      const boughs = [
+        { startY: h * 0.03, endX: rootX + dir * span, endY: h * 0.13, ctrlY: h * 0.05, thick: 4.5 },
+        { startY: h * 0.14, endX: rootX + dir * span * 0.62, endY: h * 0.23, ctrlY: h * 0.16, thick: 3.4 }
+      ];
+
+      boughs.forEach((b, bi) => {
+        const bSway = sway * (bi === 0 ? 1 : 0.72);
+        const ex = b.endX + bSway * 0.4;
+        const ey = b.endY + bSway;
+        const cx = (rootX + ex) * 0.5;
+        const cy = b.ctrlY + bSway * 0.5;
+
+        // Soft frosted evergreen pine needle fan
+        const tufts = 18;
+        const snowPts = [];
+        for (let i = 1; i <= tufts; i++) {
+          const u = i / tufts;
+          const inv = 1 - u;
+          const px = inv * inv * rootX + 2 * inv * u * cx + u * u * ex;
+          const py = inv * inv * b.startY + 2 * inv * u * cy + u * u * ey;
+          const len = (20 + Math.sin(i * 2.3) * 6) * (1.08 - u * 0.42);
+          snowPts.push({ x: px, y: py, w: (1 - u * 0.55) * 9.5 + Math.sin(i * 1.9) * 2.2 });
+
+          ctx.strokeStyle = 'rgba(42, 34, 52, 0.82)';
+          ctx.lineWidth = 1.4;
+          for (let n = -4; n <= 4; n++) {
+            const baseAng = isLeft ? 0.55 : (Math.PI - 0.55);
+            const ang = baseAng + n * 0.26 + Math.sin(i + n) * 0.08;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+
+        // Main smoky twilight branch spine
+        ctx.strokeStyle = 'rgba(34, 27, 42, 0.90)';
+        ctx.lineWidth = b.thick;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(x + tipSway, tierTopY);
-        ctx.quadraticCurveTo(x + baseSway - snowHalfW * 0.46, tierTopY + snowDrop * 0.65, x + baseSway - snowHalfW, tierTopY + snowDrop + 4);
-        ctx.quadraticCurveTo(x + baseSway - snowHalfW * 0.35, tierTopY + snowDrop + 10, x + baseSway, tierTopY + snowDrop + 3);
-        ctx.quadraticCurveTo(x + baseSway + snowHalfW * 0.35, tierTopY + snowDrop + 10, x + baseSway + snowHalfW, tierTopY + snowDrop + 4);
-        ctx.quadraticCurveTo(x + baseSway + snowHalfW * 0.46, tierTopY + snowDrop * 0.65, x + tipSway, tierTopY);
-        ctx.closePath();
+        ctx.moveTo(rootX, b.startY);
+        ctx.quadraticCurveTo(cx, cy, ex, ey);
+        ctx.stroke();
+
+        // Continuous fresh snow draped softly along top edge of branch (tinted faintly by winter dusk)
+        if (snowPts.length > 2) {
+          const sg = ctx.createLinearGradient(0, b.startY - 12, 0, ey + 6);
+          sg.addColorStop(0, 'rgba(252, 244, 248, 0.90)');
+          sg.addColorStop(0.65, 'rgba(220, 206, 222, 0.80)');
+          sg.addColorStop(1, 'rgba(156, 138, 164, 0.45)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.moveTo(snowPts[0].x, snowPts[0].y + 1);
+          for (let i = 0; i < snowPts.length; i++) {
+            const p = snowPts[i];
+            ctx.lineTo(p.x, p.y - p.w);
+          }
+          for (let i = snowPts.length - 1; i >= 0; i--) {
+            const p = snowPts[i];
+            ctx.lineTo(p.x, p.y + 1.5);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+    }
+
+    function drawSnowyCabin(x, y, scale, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const hearthFlicker = 0.92 + 0.05 * Math.sin(t * 2.2) + 0.03 * Math.sin(t * 4.8);
+
+      // Soft warm hearth light diffused across dusk snow
+      const snowReflect = ctx.createRadialGradient(0, 14, 4, 0, 14, 150);
+      snowReflect.addColorStop(0, `rgba(255, 198, 118, ${0.34 * hearthFlicker})`);
+      snowReflect.addColorStop(0.38, `rgba(255, 162, 86, ${0.15 * hearthFlicker})`);
+      snowReflect.addColorStop(1, 'rgba(255, 150, 72, 0)');
+      ctx.fillStyle = snowReflect;
+      ctx.beginPath();
+      ctx.arc(0, 14, 150, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny warm trail lantern beside snow path
+      const lx = -58;
+      const ly = 14;
+      ctx.strokeStyle = '#332838';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx, ly - 20);
+      ctx.stroke();
+      const lg = ctx.createRadialGradient(lx, ly - 22, 1, lx, ly - 22, 28);
+      lg.addColorStop(0, `rgba(255, 240, 190, ${0.95 * hearthFlicker})`);
+      lg.addColorStop(0.35, `rgba(255, 182, 92, ${0.44 * hearthFlicker})`);
+      lg.addColorStop(1, 'rgba(255, 160, 68, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lx, ly - 22, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5d6';
+      ctx.beginPath();
+      ctx.arc(lx, ly - 22, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle slow curling silver-white chimney smoke
+      for (const sm of snowScene.smoke) {
+        const sy = -44 - sm.age * 74;
+        const sx = 20 - sm.age * 20 + Math.sin(t * 0.8 + sm.age * 4) * 5 + sm.drift * sm.age;
+        const sr = sm.size * (0.75 + sm.age * 2.5);
+        const sa = Math.sin(sm.age * Math.PI) * 0.24;
+        const smg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        smg.addColorStop(0, `rgba(242, 232, 240, ${sa})`);
+        smg.addColorStop(1, 'rgba(242, 232, 240, 0)');
+        ctx.fillStyle = smg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // Chimney & dark plum-walnut cabin body
+      ctx.fillStyle = '#2a202d';
+      ctx.fillRect(15, -44, 8, 22);
+
+      ctx.fillStyle = '#261d29';
+      ctx.beginPath();
+      ctx.moveTo(-34, 14);
+      ctx.lineTo(-34, -14);
+      ctx.lineTo(0, -38);
+      ctx.lineTo(34, -14);
+      ctx.lineTo(34, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Plush dusk-lit snow roof
+      const roofGrad = ctx.createLinearGradient(0, -44, 0, -10);
+      roofGrad.addColorStop(0, '#f8eef3');
+      roofGrad.addColorStop(0.65, '#d8c8d6');
+      roofGrad.addColorStop(1, '#a391a8');
+      ctx.fillStyle = roofGrad;
+      ctx.beginPath();
+      ctx.moveTo(-40, -11);
+      ctx.quadraticCurveTo(-22, -26, 0, -43);
+      ctx.quadraticCurveTo(22, -26, 40, -11);
+      ctx.quadraticCurveTo(38, -5, 31, -8);
+      ctx.lineTo(0, -32);
+      ctx.lineTo(-31, -8);
+      ctx.quadraticCurveTo(-38, -5, -40, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cozy lit amber windows
+      [-12, 12].forEach((wx) => {
+        const wg = ctx.createRadialGradient(wx, -1, 1, wx, -1, 24);
+        wg.addColorStop(0, `rgba(255, 228, 152, ${0.88 * hearthFlicker})`);
+        wg.addColorStop(0.45, `rgba(255, 174, 72, ${0.38 * hearthFlicker})`);
+        wg.addColorStop(1, 'rgba(255, 150, 50, 0)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(wx, -1, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 214, 124, ${0.98 * hearthFlicker})`;
+        ctx.fillRect(wx - 6, -7, 12, 12);
+        ctx.strokeStyle = '#2a202d';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(wx, -7); ctx.lineTo(wx, 5);
+        ctx.moveTo(wx - 6, -1); ctx.lineTo(wx + 6, -1);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = `rgba(255, 212, 120, ${0.92 * hearthFlicker})`;
+      ctx.beginPath();
+      ctx.arc(0, -21, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     }
 
     function drawSnowCrystal(x, y, size, rot, alpha) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.strokeStyle = `rgba(235, 248, 255, ${alpha})`;
-      ctx.lineWidth = 1.15;
+      ctx.strokeStyle = `rgba(252, 244, 248, ${alpha})`;
+      ctx.lineWidth = 1.1;
       ctx.lineCap = 'round';
       for (let i = 0; i < 6; i++) {
         ctx.rotate(Math.PI / 3);
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -size);
-        ctx.moveTo(0, -size * 0.52);
-        ctx.lineTo(-size * 0.28, -size * 0.74);
-        ctx.moveTo(0, -size * 0.52);
-        ctx.lineTo(size * 0.28, -size * 0.74);
+        ctx.moveTo(0, -size * 0.50);
+        ctx.lineTo(-size * 0.28, -size * 0.72);
+        ctx.moveTo(0, -size * 0.50);
+        ctx.lineTo(size * 0.28, -size * 0.72);
         ctx.stroke();
       }
       ctx.restore();
@@ -2449,88 +2672,143 @@
     function drawSnowyScene(w, h, t, dt) {
       const stepScale = dt / 16.67;
 
-      // 1. Crisp arctic twilight-blue snowfall sky
+      // Very gentle slow chimney smoke rise
+      for (const sm of snowScene.smoke) {
+        sm.age = (sm.age + 0.0012 * stepScale) % 1;
+      }
+
+      // 1. Moody Nordic winter dusk sky (深烟紫灰 -> 柔暮梅粉霞光，暗调高级感且完全不撞深蓝)
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#0a1426');
-      sky.addColorStop(0.34, '#162945');
-      sky.addColorStop(0.68, '#2b476b');
-      sky.addColorStop(0.90, '#3e5e82');
-      sky.addColorStop(1, '#1a2c44');
+      sky.addColorStop(0, '#16121e');
+      sky.addColorStop(0.32, '#2a2235');
+      sky.addColorStop(0.58, '#4a374b');
+      sky.addColorStop(0.76, '#755362');
+      sky.addColorStop(1, '#231d2b');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Pale winter moon glow peeking through snowy haze
-      const moonX = w * 0.22;
-      const moonY = h * 0.16;
-      const moonPulse = 0.94 + 0.06 * Math.sin(t * 0.7);
-      const moonHalo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, Math.min(w, h) * 0.42);
-      moonHalo.addColorStop(0, `rgba(240, 249, 255, ${0.42 * moonPulse})`);
-      moonHalo.addColorStop(0.28, `rgba(186, 224, 255, ${0.18 * moonPulse})`);
-      moonHalo.addColorStop(1, 'rgba(148, 197, 255, 0)');
-      ctx.fillStyle = moonHalo;
+      // 2. Soft muted rose-champagne winter twilight sun/moon glow behind snow clouds
+      const sunX = w * 0.34;
+      const sunY = h * 0.24;
+      const sunPulse = 0.94 + 0.06 * Math.sin(t * 0.45);
+      const sunHalo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.min(w, h) * 0.54);
+      sunHalo.addColorStop(0, `rgba(255, 236, 232, ${0.46 * sunPulse})`);
+      sunHalo.addColorStop(0.24, `rgba(232, 182, 192, ${0.24 * sunPulse})`);
+      sunHalo.addColorStop(0.55, `rgba(176, 132, 156, ${0.10 * sunPulse})`);
+      sunHalo.addColorStop(1, 'rgba(176, 132, 156, 0)');
+      ctx.fillStyle = sunHalo;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = 'rgba(240, 249, 255, 0.78)';
+      ctx.fillStyle = 'rgba(255, 240, 238, 0.78)';
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, 21, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3. Snow-covered distant mountains with crisp moonlit ridges
-      ctx.fillStyle = 'rgba(25, 46, 74, 0.76)';
+      // Slow drifting smoky-rose twilight snow clouds
+      for (const cl of snowScene.clouds) {
+        cl.x += cl.speed * stepScale;
+        if (cl.x - cl.rx > w + 120) cl.x = -cl.rx - 100;
+        const cg = ctx.createRadialGradient(cl.x, cl.y, 12, cl.x, cl.y, cl.rx);
+        cg.addColorStop(0, `rgba(236, 210, 222, ${cl.alpha * 0.42})`);
+        cg.addColorStop(0.6, `rgba(168, 136, 158, ${cl.alpha * 0.22})`);
+        cg.addColorStop(1, 'rgba(168, 136, 158, 0)');
+        ctx.save();
+        ctx.translate(cl.x, cl.y);
+        ctx.scale(1, cl.ry / cl.rx);
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(0, 0, cl.rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Soft misty smoky-plum & silver-frosted winter mountains
+      const farMtn = ctx.createLinearGradient(0, h * 0.44, 0, h * 0.80);
+      farMtn.addColorStop(0, 'rgba(218, 188, 202, 0.34)');
+      farMtn.addColorStop(0.40, 'rgba(78, 60, 82, 0.68)');
+      farMtn.addColorStop(1, 'rgba(38, 30, 46, 0.88)');
+      ctx.fillStyle = farMtn;
       ctx.beginPath();
-      ctx.moveTo(0, h * 0.68);
-      ctx.lineTo(w * 0.18, h * 0.50);
-      ctx.lineTo(w * 0.36, h * 0.62);
-      ctx.lineTo(w * 0.58, h * 0.46);
-      ctx.lineTo(w * 0.80, h * 0.60);
-      ctx.lineTo(w, h * 0.48);
+      ctx.moveTo(0, h * 0.66);
+      ctx.quadraticCurveTo(w * 0.15, h * 0.50, w * 0.32, h * 0.58);
+      ctx.quadraticCurveTo(w * 0.52, h * 0.42, w * 0.72, h * 0.57);
+      ctx.quadraticCurveTo(w * 0.86, h * 0.48, w, h * 0.56);
       ctx.lineTo(w, h);
       ctx.lineTo(0, h);
       ctx.closePath();
       ctx.fill();
 
-      // Subtle snow sheen on upper ridge peaks
-      ctx.strokeStyle = 'rgba(220, 240, 255, 0.34)';
-      ctx.lineWidth = 2.5;
+      const nearMtn = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.86);
+      nearMtn.addColorStop(0, 'rgba(202, 178, 194, 0.32)');
+      nearMtn.addColorStop(0.35, 'rgba(58, 46, 66, 0.78)');
+      nearMtn.addColorStop(1, 'rgba(30, 24, 38, 0.92)');
+      ctx.fillStyle = nearMtn;
       ctx.beginPath();
-      ctx.moveTo(0, h * 0.68);
-      ctx.lineTo(w * 0.18, h * 0.50);
-      ctx.lineTo(w * 0.36, h * 0.62);
-      ctx.lineTo(w * 0.58, h * 0.46);
-      ctx.lineTo(w * 0.80, h * 0.60);
-      ctx.lineTo(w, h * 0.48);
-      ctx.stroke();
+      ctx.moveTo(0, h * 0.74);
+      ctx.quadraticCurveTo(w * 0.22, h * 0.60, w * 0.45, h * 0.68);
+      ctx.quadraticCurveTo(w * 0.70, h * 0.58, w, h * 0.66);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
 
-      // 4. Far snowfall layer + distant snow-laden pines
-      const windWave = Math.sin(t * 0.45) * 0.85 - 0.55;
+      // Soft rose-silver valley snow mist softening the distant peaks
+      const valleyMist = ctx.createLinearGradient(0, h * 0.58, 0, h * 0.84);
+      valleyMist.addColorStop(0, 'rgba(232, 212, 224, 0)');
+      valleyMist.addColorStop(0.5, 'rgba(224, 202, 216, 0.22)');
+      valleyMist.addColorStop(1, 'rgba(224, 202, 216, 0)');
+      ctx.fillStyle = valleyMist;
+      ctx.fillRect(0, h * 0.58, w, h * 0.26);
+
+      // 4. Ultra-slow distant snowfall (Layer 0)
+      const gentleBreeze = Math.sin(t * 0.30) * 0.20;
       for (const f of snowScene.flakes) {
         if (f.layer !== 0) continue;
-        f.x += (f.vx + windWave * 0.6 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
+        f.x += (f.vx + gentleBreeze * 0.6 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
         f.y += f.vy * stepScale;
-        if (f.y > h + 8) { f.y = -8; f.x = Math.random() * (w + 120); }
+        if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
         if (f.x < -12) f.x = w + 10;
         if (f.x > w + 12) f.x = -10;
-        ctx.fillStyle = `rgba(226, 242, 255, ${f.alpha})`;
+        ctx.fillStyle = `rgba(250, 242, 246, ${f.alpha * 0.72})`;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // 5. Rolling dusk-lit silver-mauve snow hills + frosted dark-plum pine groves
+      const midHill = ctx.createLinearGradient(0, h * 0.72, 0, h);
+      midHill.addColorStop(0, '#c8bac8');
+      midHill.addColorStop(0.32, '#7d6e82');
+      midHill.addColorStop(1, '#31293a');
+      ctx.fillStyle = midHill;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.80);
+      ctx.bezierCurveTo(w * 0.26, h * 0.72, w * 0.52, h * 0.84, w * 0.78, h * 0.76);
+      ctx.bezierCurveTo(w * 0.89, h * 0.73, w * 0.96, h * 0.76, w, h * 0.78);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
       for (const tr of snowScene.backTrees) {
-        const sway = Math.sin(t * 1.1 + tr.phase) * tr.swayAmp + windWave * 2;
-        drawSnowPine(tr.x, h - 10, tr.height, tr.width, tr.tiers, 'rgba(18, 34, 56, 0.78)', 'rgba(205, 228, 250, 0.58)', sway);
+        const sway = Math.sin(t * 0.65 + tr.phase) * tr.swayAmp + gentleBreeze * 1.4;
+        drawWinterFir(tr.x, h * 0.84 + tr.baseOffset, tr.height, tr.width, tr.seed, 'rgba(38, 30, 46, 0.82)', 'rgba(238, 224, 234, 0.46)', sway);
       }
 
-      // 5. Mid snowfall + blowing snow mist gusts
+      // 6. Cozy snowy alpine cabin with warm amber windows, lantern & slow smoke
+      const cabinX = w < 640 ? w * 0.74 : w * 0.77;
+      const cabinY = h * 0.825;
+      drawSnowyCabin(cabinX, cabinY, w < 640 ? 0.78 : 1.0, t);
+
+      // 7. Gentle snow-mist drift + ultra-slow mid snowfall (Layer 1)
       for (const g of snowScene.gusts) {
-        g.x -= g.speed * stepScale;
-        if (g.x + g.len < -80) g.x = w + 80;
-        const gg = ctx.createRadialGradient(g.x, g.y, 6, g.x, g.y, g.len * 0.5);
-        gg.addColorStop(0, `rgba(232, 246, 255, ${g.alpha})`);
-        gg.addColorStop(1, 'rgba(232, 246, 255, 0)');
+        g.x += g.speed * stepScale;
+        if (g.x - g.len > w + 90) g.x = -g.len - 90;
+        const gg = ctx.createRadialGradient(g.x, g.y, 10, g.x, g.y, g.len * 0.5);
+        gg.addColorStop(0, `rgba(242, 228, 238, ${g.alpha * 0.36})`);
+        gg.addColorStop(1, 'rgba(242, 228, 238, 0)');
         ctx.save();
         ctx.translate(g.x, g.y);
-        ctx.rotate(-0.14);
         ctx.scale(1, g.h / (g.len * 0.5));
         ctx.fillStyle = gg;
         ctx.beginPath();
@@ -2541,82 +2819,98 @@
 
       for (const f of snowScene.flakes) {
         if (f.layer !== 1) continue;
-        f.x += (f.vx + windWave + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
+        f.x += (f.vx + gentleBreeze + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
         f.y += f.vy * stepScale;
-        if (f.y > h + 10) { f.y = -10; f.x = Math.random() * (w + 150); }
+        if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
         if (f.x < -14) f.x = w + 12;
         if (f.x > w + 14) f.x = -12;
-        ctx.fillStyle = `rgba(244, 250, 255, ${f.alpha})`;
+        ctx.fillStyle = `rgba(255, 250, 252, ${f.alpha * 0.88})`;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 6. Foreground heavy snow-laden pines
+      // 8. Foreground frosted pine groves & muted twilight silver snowbank
       for (const tr of snowScene.frontTrees) {
-        const sway = Math.sin(t * 1.25 + tr.phase) * tr.swayAmp + windWave * 3;
-        drawSnowPine(tr.x, h + 4, tr.height, tr.width, tr.tiers, 'rgba(13, 26, 44, 0.90)', 'rgba(236, 247, 255, 0.86)', sway);
+        const sway = Math.sin(t * 0.72 + tr.phase) * tr.swayAmp + gentleBreeze * 1.8;
+        drawWinterFir(tr.x, h * 0.96 + tr.baseOffset, tr.height, tr.width, tr.seed, 'rgba(24, 19, 31, 0.92)', 'rgba(244, 232, 240, 0.62)', sway);
       }
 
-      // 7. Soft snowbank drift along bottom window sill
-      const bankGrad = ctx.createLinearGradient(0, h - 54, 0, h);
-      bankGrad.addColorStop(0, 'rgba(232, 245, 255, 0.72)');
-      bankGrad.addColorStop(0.5, 'rgba(196, 224, 248, 0.85)');
-      bankGrad.addColorStop(1, 'rgba(148, 186, 220, 0.92)');
+      const bankGrad = ctx.createLinearGradient(0, h - 72, 0, h);
+      bankGrad.addColorStop(0, 'rgba(222, 210, 224, 0.86)');
+      bankGrad.addColorStop(0.50, 'rgba(154, 140, 162, 0.90)');
+      bankGrad.addColorStop(1, 'rgba(84, 72, 94, 0.96)');
       ctx.fillStyle = bankGrad;
       ctx.beginPath();
       ctx.moveTo(0, h);
-      ctx.lineTo(0, h - 28);
-      ctx.quadraticCurveTo(w * 0.22, h - 46, w * 0.48, h - 24);
-      ctx.quadraticCurveTo(w * 0.76, h - 6, w, h - 34);
+      ctx.lineTo(0, h - 42);
+      ctx.bezierCurveTo(w * 0.18, h - 66, w * 0.38, h - 22, w * 0.58, h - 36);
+      ctx.bezierCurveTo(w * 0.78, h - 50, w * 0.90, h - 18, w, h - 44);
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
 
-      // 8. Near heavy bokeh snowflakes + spinning 6-branch ice crystals
+      // Subtle warm glow on foreground snowbank near cabin side
+      const fgWarm = ctx.createRadialGradient(cabinX, h - 22, 10, cabinX, h - 22, 200);
+      fgWarm.addColorStop(0, 'rgba(255, 196, 128, 0.18)');
+      fgWarm.addColorStop(1, 'rgba(255, 196, 128, 0)');
+      ctx.fillStyle = fgWarm;
+      ctx.fillRect(0, h - 80, w, 80);
+
+      // 9. Foreground snow-laden boughs framing top corners
+      drawSnowyForegroundBough('left', w, h, t);
+      drawSnowyForegroundBough('right', w, h, t);
+
+      // 10. Ultra-slow floating plush snowflakes (Layer 2) + dreamy bokeh orbs + gently spinning crystals
       for (const f of snowScene.flakes) {
         if (f.layer !== 2) continue;
-        f.x += (f.vx + windWave * 1.4 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
+        f.x += (f.vx + gentleBreeze * 1.2 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
         f.y += f.vy * stepScale;
-        if (f.y > h + 16) { f.y = -16; f.x = Math.random() * (w + 180); }
+        if (f.y > h + 16) { f.y = -16; f.x = Math.random() * w; }
         if (f.x < -18) f.x = w + 14;
         if (f.x > w + 18) f.x = -14;
         const sg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-        sg.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
-        sg.addColorStop(0.55, `rgba(224, 242, 255, ${f.alpha * 0.55})`);
-        sg.addColorStop(1, 'rgba(224, 242, 255, 0)');
+        sg.addColorStop(0, `rgba(255, 252, 254, ${f.alpha * 0.94})`);
+        sg.addColorStop(0.58, `rgba(238, 224, 236, ${f.alpha * 0.56})`);
+        sg.addColorStop(1, 'rgba(216, 196, 214, 0)');
         ctx.fillStyle = sg;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      for (const c of snowScene.crystals) {
-        c.x += (c.vx + windWave * 1.1 + Math.sin(t * 1.1 + c.phase) * 0.55) * stepScale;
-        c.y += c.vy * stepScale;
-        c.rot += c.vrot * stepScale;
-        if (c.y > h + 20) { c.y = -20; c.x = Math.random() * (w + 140); }
-        if (c.x < -20) c.x = w + 16;
-        if (c.x > w + 20) c.x = -16;
-        drawSnowCrystal(c.x, c.y, c.size, c.rot, c.alpha);
+      for (const bk of snowScene.bokeh) {
+        bk.x += (bk.vx + gentleBreeze * 1.3 + Math.sin(t * 0.42 + bk.phase) * bk.swayAmp) * stepScale;
+        bk.y += bk.vy * stepScale;
+        if (bk.y > h + bk.r) { bk.y = -bk.r; bk.x = Math.random() * w; }
+        if (bk.x < -bk.r * 2) bk.x = w + bk.r;
+        if (bk.x > w + bk.r * 2) bk.x = -bk.r;
+        const bg = ctx.createRadialGradient(bk.x, bk.y, 0, bk.x, bk.y, bk.r);
+        bg.addColorStop(0, `rgba(255, 246, 250, ${bk.alpha * 0.65})`);
+        bg.addColorStop(0.55, `rgba(228, 208, 224, ${bk.alpha * 0.34})`);
+        bg.addColorStop(1, 'rgba(210, 188, 208, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // 9. Frosted icy corners vignette + thin snow ridge on window crossbar
-      const frost = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      frost.addColorStop(0, 'rgba(220, 242, 255, 0)');
-      frost.addColorStop(1, 'rgba(210, 238, 255, 0.22)');
+      for (const c of snowScene.crystals) {
+        c.x += (c.vx + gentleBreeze * 0.9 + Math.sin(t * 0.55 + c.phase) * 0.35) * stepScale;
+        c.y += c.vy * stepScale;
+        c.rot += c.vrot * stepScale;
+        if (c.y > h + 20) { c.y = -20; c.x = Math.random() * w; }
+        if (c.x < -20) c.x = w + 16;
+        if (c.x > w + 20) c.x = -16;
+        drawSnowCrystal(c.x, c.y, c.size, c.rot, c.alpha * 0.85);
+      }
+
+      // 11. Soft smoky frost corner vignette
+      const frost = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.40, w * 0.5, h * 0.5, Math.max(w, h) * 0.76);
+      frost.addColorStop(0, 'rgba(235, 218, 232, 0)');
+      frost.addColorStop(1, 'rgba(228, 210, 226, 0.16)');
       ctx.fillStyle = frost;
       ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = 'rgba(235, 248, 255, 0.34)';
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.62);
-      ctx.quadraticCurveTo(w * 0.25, h * 0.62 - 6, w * 0.5, h * 0.62 - 2);
-      ctx.quadraticCurveTo(w * 0.75, h * 0.62 - 7, w, h * 0.62 - 1);
-      ctx.lineTo(w, h * 0.62 + 2);
-      ctx.lineTo(0, h * 0.62 + 2);
-      ctx.closePath();
-      ctx.fill();
     }
 
     function drawCyberBuildingLayer(buildings, horizonY, t, isFront) {
@@ -2952,7 +3246,7 @@
         : mode === 'misty'
           ? 'rgba(215, 250, 238, 0.08)'
           : mode === 'snowy'
-            ? 'rgba(224, 244, 255, 0.12)'
+            ? 'rgba(232, 212, 226, 0.10)'
             : mode === 'cyber'
               ? 'rgba(34, 211, 238, 0.10)'
               : 'rgba(255,255,255,0.06)';
